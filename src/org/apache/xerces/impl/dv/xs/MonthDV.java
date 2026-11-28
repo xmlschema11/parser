@@ -44,7 +44,7 @@ public class MonthDV extends AbstractDateTimeDV {
      */
     public Object getActualValue(String content, ValidationContext context) throws InvalidDatatypeValueException{
         try{
-            return parse(content, context.getTypeValidatorHelper().isXMLSchema11());
+            return parse(content, isXMLSchema11(context));
         } catch(Exception ex){
             throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1", new Object[]{content, "gMonth"});
         }

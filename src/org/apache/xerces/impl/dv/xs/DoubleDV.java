@@ -19,7 +19,6 @@ package org.apache.xerces.impl.dv.xs;
 
 import org.apache.xerces.impl.dv.InvalidDatatypeValueException;
 import org.apache.xerces.impl.dv.ValidationContext;
-import org.apache.xerces.impl.dv.xs.TypeValidatorHelper.TypeValidatorHelper1_1;
 import org.apache.xerces.xs.datatypes.XSDouble;
 
 /**
@@ -37,7 +36,7 @@ public class DoubleDV extends TypeValidator {
     //convert a String to Double form, we have to take care of cases specified in spec like INF, -INF and NaN
     public Object getActualValue(String content, ValidationContext context) throws InvalidDatatypeValueException {
         try {
-            return new XDouble(content, context.getTypeValidatorHelper() instanceof TypeValidatorHelper1_1);
+            return new XDouble(content, isXMLSchema11(context));
         } catch (NumberFormatException ex){
             throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1", new Object[]{content, "double"});
         }

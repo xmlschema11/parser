@@ -46,6 +46,15 @@ public abstract class TypeValidator {
       }
     }
 
+    // without a context, or without its helper, the XML Schema 1.0 rules apply
+    static boolean isXMLSchema11(ValidationContext context) {
+        if (context == null) {
+            return false;
+        }
+        TypeValidatorHelper helper = context.getTypeValidatorHelper();
+        return helper != null && helper.isXMLSchema11();
+    }
+
     /**
      * Converts a string to an actual value.
      * <p>For example: for number types (decimal, double, float, and types derived from them),

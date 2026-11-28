@@ -61,7 +61,7 @@ public class AnyURIDV extends TypeValidator {
         // Char production from [XML].
         
         // Only for XML Schema 1.0
-        if (!context.getTypeValidatorHelper().isXMLSchema11()) {
+        if (!isXMLSchema11(context)) {
             // check 3.2.17.c0 must: URI (rfc 2396/2723)
             try {
                 if( content.length() != 0 ) {
