@@ -1,7 +1,16 @@
 
-# Xerces Java Build Instructions
+# XML Schema 1.1 parser for Java
 
-This document contains instructions to build Xerces-J.
+A Java XML parser with XML Schema 1.1 validation.
+
+This repository is a fork of the XML Schema 1.1 branch of [Apache Xerces-J](https://xerces.apache.org/xerces2-j/), with its full history.
+It is not affiliated with the Apache Software Foundation.
+
+See [ORIGIN.md](ORIGIN.md) for how this repository has been built.
+
+## Build Instructions
+
+This section contains instructions to build Xerces-J.
 
 Before building Xerces-J, users need the source package and tools package 
 available from the [Apache Xerces-J project's distribution web page](https://xerces.apache.org/xerces2-j/).
