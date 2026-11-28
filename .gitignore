@@ -8,3 +8,4 @@ out.xml
 .settings/
 .classpath
 .project
+/tools/xpath20-*.jar

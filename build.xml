@@ -77,9 +77,10 @@ Authors:
     <property name='jar.dv' value='xercesDV.jar'/>
     <property name='jar.resolver' value='resolver.jar'/>
     <property name='jar.serializer' value='serializer.jar'/>
-    <property name='jar.charnormalizer' value='icu4j.jar'/>
-    <property name='jar.xpath2' value='org.eclipse.wst.xml.xpath2.processor_1.2.1.jar'/>
-    <property name='jar.cup' value='cupv10k-runtime.jar'/>
+    <!-- the XPath 2.0 processor: the get-xpath2 target downloads it from Maven Central -->
+    <property name='xpath2.version' value='1.2.2'/>
+    <property name='xpath2.sha512' value='206e33bd4d96bcb7624b1c94d859e71288adac64f2aa126ae69a554d74021accf9964a96fc4fcbc286eeaa2b4ee7726024a6cc70bd05292f134aa564f93366dd'/>
+    <property name='jar.xpath2' value='xpath20-${xpath2.version}.jar'/>
     
     <!-- deliberately using 4.10 since 4.11 and later require a separate hamcrest jar -->
     <property name='jar.junit' value='junit-4.10.jar'/>
@@ -165,8 +166,23 @@ Authors:
   <!-- =================================================================== -->
   <!-- Prepares the build directory                                        -->
   <!-- =================================================================== -->
-  <target name="prepare" depends="init">
+  <target name="prepare" depends="init, get-xpath2">
     <mkdir dir="${build.dir}"/>
+  </target>
+
+  <!-- =================================================================== -->
+  <!-- Downloads the XPath 2.0 processor                                   -->
+  <!-- =================================================================== -->
+  <target name="get-xpath2" depends="init">
+    <get src="https://repo1.maven.org/maven2/io/github/xmlschema11/xpath20/${xpath2.version}/${jar.xpath2}"
+         dest="${tools.dir}/${jar.xpath2}" skipexisting="true"/>
+    <fail message="${tools.dir}/${jar.xpath2} is not the expected file: delete it and try again">
+      <condition>
+        <not>
+          <checksum file="${tools.dir}/${jar.xpath2}" algorithm="SHA-512" property="${xpath2.sha512}"/>
+        </not>
+      </condition>
+    </fail>
   </target>
 
   <!-- =================================================================== -->
@@ -290,7 +306,7 @@ Authors:
            destdir="${build.dest}"
            source="${javac.source}"
            target="${javac.target}"
-           classpath="${build.dir}/classes:${tools.dir}/${jar.apis}:${tools.dir}/${jar.resolver}:${tools.dir}/${jar.serializer}:${tools.dir}/${jar.charnormalizer}:${tools.dir}/${jar.xpath2}:${tools.dir}/${jar.cup}"
+           classpath="${build.dir}/classes:${tools.dir}/${jar.apis}:${tools.dir}/${jar.resolver}:${tools.dir}/${jar.serializer}:${tools.dir}/${jar.xpath2}"
            debug="${debug}"
            debuglevel="${debuglevel}"
            deprecation="${deprecation}"
@@ -642,10 +658,9 @@ Authors:
     <copy file="LICENSE" tofile="${distsrc.dir}/LICENSE"/>
     <copy file="NOTICE" tofile="${distsrc.dir}/NOTICE"/>
     <copy file="LICENSE.DOM-documentation.html" tofile="${distsrc.dir}/LICENSE.DOM-documentation.html"/>
-    <copy file="LICENSE.icu4j.html" tofile="${distsrc.dir}/LICENSE.icu4j.html"/>
     <copy file="LICENSE.DOM-software.html" tofile="${distsrc.dir}/LICENSE.DOM-software.html"/>
     <copy file="LICENSE.cupv10k-runtime.txt" tofile="${distsrc.dir}/LICENSE.cupv10k-runtime.txt"/>
-    <copy file="LICENSE.org.eclipse.wst.xml.xpath2.processor_1.2.1.html" tofile="${distsrc.dir}/LICENSE.org.eclipse.wst.xml.xpath2.processor_1.2.1.html"/>
+    <copy file="LICENSE.xpath20.txt" tofile="${distsrc.dir}/LICENSE.xpath20.txt"/>
     <copy file="README.md" tofile="${distsrc.dir}/README.md"/>
     <copy file="build.xml" tofile="${distsrc.dir}/build.xml"/>
     <copy file="${basedir}/build.sh" tofile="${distsrc.dir}/build.sh" />
@@ -668,7 +683,7 @@ Authors:
   <!-- =================================================================== -->
   <!-- Prepares the tools distribution                                     -->
   <!-- =================================================================== -->
-  <target name="pack-tools" depends="init">
+  <target name="pack-tools" depends="init, get-xpath2">
     <echo message="Building the tools distribution files (zip,tar)"/>
     <mkdir dir="${disttools.dir}"/>
 
@@ -736,9 +751,8 @@ Authors:
     <copy file="NOTICE" tofile="${distsrc.dir}/NOTICE"/>
     <copy file="LICENSE.DOM-documentation.html" tofile="${distsrc.dir}/LICENSE.DOM-documentation.html"/>
     <copy file="LICENSE.DOM-software.html" tofile="${distsrc.dir}/LICENSE.DOM-software.html"/>
-    <copy file="LICENSE.icu4j.html" tofile="${distsrc.dir}/LICENSE.icu4j.html"/>
     <copy file="LICENSE.cupv10k-runtime.txt" tofile="${distsrc.dir}/LICENSE.cupv10k-runtime.txt"/>
-    <copy file="LICENSE.org.eclipse.wst.xml.xpath2.processor_1.2.1.html" tofile="${distsrc.dir}/LICENSE.org.eclipse.wst.xml.xpath2.processor_1.2.1.html"/>
+    <copy file="LICENSE.xpath20.txt" tofile="${distsrc.dir}/LICENSE.xpath20.txt"/>
     <copy file="README.md" tofile="${distbin.dir}/README.md"/>
 
     <copy file="${build.dir}/${jar.samples}" tofile="${distbin.dir}/${jar.samples}"/>
@@ -764,12 +778,8 @@ Authors:
     <copy file="${tools.dir}/${jar.resolver}" tofile="${distbin.dir}/${jar.resolver}"/>
     <!-- include the Xalan Serializer -->
     <copy file="${tools.dir}/${jar.serializer}" tofile="${distbin.dir}/${jar.serializer}"/>
-    <!-- include the ICU4J character normalizer -->
-    <copy file="${tools.dir}/${jar.charnormalizer}" tofile="${distbin.dir}/${jar.charnormalizer}"/>
     <!-- include the XPath 2.0 processor -->
     <copy file="${tools.dir}/${jar.xpath2}" tofile="${distbin.dir}/${jar.xpath2}"/>
-    <!-- include the Java Cup Runtime -->
-    <copy file="${tools.dir}/${jar.cup}" tofile="${distbin.dir}/${jar.cup}"/>
 
     <zip zipfile="${build.dir}/${parser.Name}-bin.${parser.version}.zip" 
          basedir="${build.dir}"
@@ -796,12 +806,8 @@ Authors:
     <copy file="${tools.dir}/${jar.resolver}" tofile="${distbin.dir}/${jar.resolver}"/>
     <!-- include the Xalan Serializer -->
     <copy file="${tools.dir}/${jar.serializer}" tofile="${distbin.dir}/${jar.serializer}"/>
-    <!-- include the ICU4J character normalizer -->
-    <copy file="${tools.dir}/${jar.charnormalizer}" tofile="${distbin.dir}/${jar.charnormalizer}"/>
     <!-- include the XPath 2.0 processor -->
     <copy file="${tools.dir}/${jar.xpath2}" tofile="${distbin.dir}/${jar.xpath2}"/>
-    <!-- include the Java Cup Runtime -->
-    <copy file="${tools.dir}/${jar.cup}" tofile="${distbin.dir}/${jar.cup}"/>
 
     <zip zipfile="${build.dir}/deprecated${parser.Name}-bin.${parser.version}.zip" 
          basedir="${build.dir}"
@@ -913,7 +919,7 @@ Authors:
         <formatter type="brief" usefile="false"/>
     </junit>
 
-    <!-- XSD 1.1 tests: they need the XPath 2.0 processor and its dependencies -->
+    <!-- XSD 1.1 tests: they need the XPath 2.0 processor -->
     <junit fork="yes" forkmode="once"
            haltonfailure="no"
            haltonerror="no"
@@ -923,8 +929,6 @@ Authors:
         <classpath>
           <path refid="test.classpath"/>
           <pathelement location="${tools.dir}/${jar.xpath2}"/>
-          <pathelement location="${tools.dir}/${jar.cup}"/>
-          <pathelement location="${tools.dir}/${jar.charnormalizer}"/>
         </classpath>
         <sysproperty key="org.apache.xerces.tests.dataDir" file="${tests.dir}/org/apache/xerces/tests/data"/>
         <batchtest fork="yes" todir="test-reports">
@@ -1013,12 +1017,8 @@ Authors:
     <copy file="${tools.dir}/${jar.resolver}" tofile="${build.dir}/${jar.resolver}"/>
     <!-- include the Xalan Serializer -->
     <copy file="${tools.dir}/${jar.serializer}" tofile="${build.dir}/${jar.serializer}"/>
-    <!-- include the ICU4J character normalizer -->
-    <copy file="${tools.dir}/${jar.charnormalizer}" tofile="${build.dir}/${jar.charnormalizer}"/>
     <!-- include the XPath 2.0 processor -->
     <copy file="${tools.dir}/${jar.xpath2}" tofile="${build.dir}/${jar.xpath2}"/>
-    <!-- include the Java Cup Runtime -->
-    <copy file="${tools.dir}/${jar.cup}" tofile="${build.dir}/${jar.cup}"/>
   </target>
 
   <!-- =================================================================== -->
@@ -1031,12 +1031,8 @@ Authors:
     <copy file="${tools.dir}/${jar.resolver}" tofile="${build.dir}/${jar.resolver}"/>
     <!-- include the Xalan Serializer -->
     <copy file="${tools.dir}/${jar.serializer}" tofile="${build.dir}/${jar.serializer}"/>
-    <!-- include the ICU4J character normalizer -->
-    <copy file="${tools.dir}/${jar.charnormalizer}" tofile="${build.dir}/${jar.charnormalizer}"/>
     <!-- include the XPath 2.0 processor -->
     <copy file="${tools.dir}/${jar.xpath2}" tofile="${build.dir}/${jar.xpath2}"/>
-    <!-- include the Java Cup Runtime -->
-    <copy file="${tools.dir}/${jar.cup}" tofile="${build.dir}/${jar.cup}"/>
   </target>
 
   <!-- =================================================================== -->
@@ -1370,8 +1366,6 @@ Authors:
     <copy file="${tools.dir}/${jar.resolver}" tofile="${build.dir}/${jar.resolver}"/>
     <!-- include the Xalan Serializer -->
     <copy file="${tools.dir}/${jar.serializer}" tofile="${build.dir}/${jar.serializer}"/>
-    <!-- include the ICU4J character normalizer -->
-    <copy file="${tools.dir}/${jar.charnormalizer}" tofile="${build.dir}/${jar.charnormalizer}"/>
   </target>
 
   <!-- =================================================================== -->
