@@ -8,37 +8,44 @@ It is not affiliated with the Apache Software Foundation.
 
 See [ORIGIN.md](ORIGIN.md) for how this repository has been built.
 
+## Usage
+
+The parser is on Maven Central (see the [releases](https://github.com/xmlschema11/parser/releases) for the available versions):
+
+```xml
+<dependency>
+  <groupId>io.github.xmlschema11</groupId>
+  <artifactId>xmlschema11-parser</artifactId>
+  <version>2.12.3-1</version>
+</dependency>
+```
+
+With Java 8 add this dependency too, because the parser needs a class of the XML APIs that is in the JDK only since Java 9:
+
+```xml
+<dependency>
+  <groupId>xml-apis</groupId>
+  <artifactId>xml-apis</artifactId>
+  <version>1.4.01</version>
+</dependency>
+```
+
+XML Schema 1.0 is the default: to validate with XML Schema 1.1, ask for it.
+
+```java
+SchemaFactory factory = SchemaFactory.newInstance("http://www.w3.org/XML/XMLSchema/v1.1");
+```
+
+The Java packages are the ones of Apache Xerces-J, so the two can't be used together.
+
 ## Build Instructions
 
-This section contains instructions to build Xerces-J.
+To build the parser you need a Java Development Kit (JDK), version 1.8 or higher: set the JAVA_HOME environment variable to its installation directory.
 
-Before building Xerces-J, users need the source package and tools package 
-available from the [Apache Xerces-J project's distribution web page](https://xerces.apache.org/xerces2-j/).
+[Ant](https://ant.apache.org/) 1.10.2 or later is needed too.
+It is in the `tools` directory, and a Windows batch file and a Linux shell script use it.
 
-To build a particular released version, download both 
-the Xerces-J-src.X.Y.Z.zip and Xerces-J-tools.X.Y.Z.zip 
-files for that Xerces-J release (where "X.Y.Z" is the version
-number) and extract them in the same directory. If you're using a Unix 
-variant like Linux, download the equivalent .tar.gz files instead of 
-the .zip files.
-
-To build from head, clone this GitHub repository. 
-
-You also need to have the Java Development Kit (JDK) version 1.8 or
-higher installed on your system. The latest Xerces-J codebase on this GitHub 
-repo has Java language maximum source/target level requirement of 1.8.
- 
-Before initiating any part of the build, set the JAVA_HOME environment 
-variable to the installation directory of your JDK.
-
-[Ant](https://ant.apache.org/) 1.10.2 or later is needed to build everything in Xerces-J, including
-the documentation. This tool, and the others needed (besides the
-pre-requisite JDK) are contained within the tools package. To
-make building Xerces-J packages easier, a Windows batch file and a Linux 
-shell script are included.
-
-If you only want to compile the source code and make the JAR files,
-run the following command on Windows:
+To compile the source code and make the JAR files, run the following command on Windows:
 
 ```
 build.bat jars
@@ -50,13 +57,10 @@ or from Linux (make sure that build.sh is executable):
 ./build.sh jars
 ```
 
-This compiles all the source code and generates the JAR
-files that are available as part of the binary package. After
-these Xerces-J builds, the build results are located in the "build" directory.
+The results are in the `build` directory.
 
-If all results of Xerces-J build are needed, including the documentation,
-run the build batch file or shell script specifying an Ant build "all"
-target instead of "jars".
+With Java 21 or later, add `-Djavac.source=1.8 -Djavac.target=1.8` to the command.
 
-We use the [JProfiler](https://www.ej-technologies.com/jprofiler) tool for Java software run-time 
-analysis and optimization of Xerces-J software.
+To build everything, including the documentation, use the `all` target instead of `jars`.
+
+See [RELEASING.md](RELEASING.md) for how the releases are made.
