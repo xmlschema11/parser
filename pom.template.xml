@@ -38,6 +38,13 @@
       <artifactId>xpath20</artifactId>
       <version>${xpath2.version}</version>
     </dependency>
+    <!-- only needed up to Java 8, which lacks org.w3c.dom.ElementTraversal -->
+    <dependency>
+      <groupId>xml-apis</groupId>
+      <artifactId>xml-apis</artifactId>
+      <version>1.4.01</version>
+      <optional>true</optional>
+    </dependency>
     <!-- only needed by org.apache.xerces.util.XMLCatalogResolver -->
     <dependency>
       <groupId>xml-resolver</groupId>
