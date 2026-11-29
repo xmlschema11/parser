@@ -578,6 +578,7 @@ public class XSDHandler {
                                      Hashtable locationPairs) throws IOException {
         fLocationPairs = locationPairs;
         fSchemaParser.resetNodePool();   
+        fSchemaParser.clearRootElementIgnored();
         SchemaGrammar grammar = null;
         String schemaNamespace  = null;
         short referType = desc.getContextType();
@@ -649,6 +650,19 @@ public class XSDHandler {
                   referType, null);
              
         } //is instanceof XMLInputSource
+
+        // the specification wants an empty schema with no errors, which is hard to
+        // understand when the document was written for another version of XML Schema.
+        // Not for the documents referenced by other ones, where it's usually wanted.
+        if (schemaRoot == null && fSchemaParser.isRootElementIgnored()
+                && referType != XSDDescription.CONTEXT_INCLUDE
+                && referType != XSDDescription.CONTEXT_IMPORT
+                && referType != XSDDescription.CONTEXT_REDEFINE
+                && referType != XSDDescription.CONTEXT_OVERRIDE) {
+            reportSchemaWarning("src-cip.2", new Object[] {
+                    is.getSystemId() == null ? "" : is.getSystemId(),
+                    fSchemaVersion == Constants.SCHEMA_VERSION_1_1 ? "1.1" : "1.0"}, null);
+        }
 
         if (schemaRoot == null) {
             if (is instanceof XSInputSource) {

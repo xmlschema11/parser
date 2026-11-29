@@ -112,6 +112,7 @@ public class SchemaDOMParser extends DefaultXMLDocumentHandler {
     private XSDecimal fSupportedVersion;
     private int fIgnoreDepth = -1;
     private boolean fPerformConditionalInclusion = true; //REVISIT: use feature
+    private boolean fRootElementIgnored = false;
     
     // instance variable to support XML Schema 1.1 conditional include processing. 
     private SchemaConditionalIncludeHelper schemaCondlInclHelper = new SchemaConditionalIncludeHelper(); 
@@ -133,6 +134,7 @@ public class SchemaDOMParser extends DefaultXMLDocumentHandler {
         fInnerAnnotationDepth = -1;
         fDepth = -1;
         fIgnoreDepth = -1;
+        fRootElementIgnored = false;
         fLocator = locator;
         fNamespaceContext = namespaceContext;
         schemaDOM.setDocumentURI(locator.getExpandedSystemId());
@@ -259,6 +261,9 @@ public class SchemaDOMParser extends DefaultXMLDocumentHandler {
             if (fDepth > -1) {
                 checkVersionControlAttributes(element, attributes);
                 if (fIgnoreDepth > -1) {
+                    if (fDepth == 0) {
+                        fRootElementIgnored = true;
+                    }
                     return;
                 }
             }
@@ -610,6 +615,19 @@ public class SchemaDOMParser extends DefaultXMLDocumentHandler {
      *  Method to check if any of attributes of schema versioning namespace should cause exclusion of a schema component along 
      *  with it's descendant instructions.
      */
+    /**
+     * Tells whether conditional inclusion has excluded the root element of the
+     * last document, that is the whole document.
+     */
+    public boolean isRootElementIgnored() {
+        return fRootElementIgnored;
+    }
+
+    /** For the documents that don't go through this parser, like the DOM ones. */
+    public void clearRootElementIgnored() {
+        fRootElementIgnored = false;
+    }
+
     private boolean checkVersionControlAttributes(QName element, XMLAttributes attributes) {             
         
         boolean isIgnoreSchemaComponent = false;
