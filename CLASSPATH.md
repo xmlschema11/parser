@@ -16,6 +16,8 @@ javax.xml.validation.SchemaFactoryConfigurationError: Provider for class javax.x
 Caused by: java.util.ServiceConfigurationError: javax.xml.validation.SchemaFactory: Provider org.apache.xerces.jaxp.validation.XMLSchema11Factory could not be instantiated
 ```
 
+With the Java module system the order doesn't matter: two modules can't contain the same packages, so it always fails.
+
 The solution is to keep Xerces-J out of the class path.
 The libraries that need it then use this parser, which has the same classes.
 
