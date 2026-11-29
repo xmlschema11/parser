@@ -1,3 +1,13 @@
+   xmlschema11-parser
+   https://github.com/xmlschema11/parser
+
+   This product is a modified version of Apache Xerces Java: the history
+   of the repository above lists the changes.
+   It is not a product of the Apache Software Foundation, which does not
+   endorse it.
+
+   The NOTICE file of Apache Xerces Java follows.
+
    =========================================================================
    ==  NOTICE file corresponding to section 4(d) of the Apache License,   ==
    ==  Version 2.0, in this case for the Apache Xerces Java distribution. ==
