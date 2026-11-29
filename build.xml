@@ -175,6 +175,9 @@ Authors:
   <!-- =================================================================== -->
   <target name="get-xpath2" depends="init">
     <get src="https://repo1.maven.org/maven2/io/github/xmlschema11/xpath20/${xpath2.version}/${jar.xpath2}"
+         dest="${tools.dir}/${jar.xpath2}" skipexisting="true" retries="1" ignoreerrors="true"/>
+    <!-- Maven Central may refuse some requests (HTTP 429): the same file is in the GitHub release -->
+    <get src="https://github.com/xmlschema11/xpath20/releases/download/${xpath2.version}/${jar.xpath2}"
          dest="${tools.dir}/${jar.xpath2}" skipexisting="true"/>
     <fail message="${tools.dir}/${jar.xpath2} is not the expected file: delete it and try again">
       <condition>
