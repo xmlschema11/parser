@@ -900,7 +900,6 @@ Authors:
         <batchtest fork="yes" todir="${test.reports.dir}">
           <fileset dir="${build.tests.dir}">
              <include name="org/apache/xerces/tests/*Tests.class"/>
-             <exclude name="org/apache/xerces/tests/AllXercesXSD11Tests.class"/>
           </fileset>
         </batchtest>
         <formatter type="brief"/>
