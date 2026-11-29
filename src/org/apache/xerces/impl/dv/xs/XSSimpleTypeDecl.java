@@ -724,7 +724,7 @@ public class XSSimpleTypeDecl implements XSSimpleType, TypeInfo {
             else if (fValidationDV == DV_INTEGER) {
                 return DV_DECIMAL;
             }
-            else if (Constants.SCHEMA_1_1_SUPPORT && (fValidationDV == DV_YEARMONTHDURATION || fValidationDV == DV_DAYTIMEDURATION)) {
+            else if (fValidationDV == DV_YEARMONTHDURATION || fValidationDV == DV_DAYTIMEDURATION) {
                 return DV_DURATION;
             }
             else {
@@ -2940,7 +2940,7 @@ public class XSSimpleTypeDecl implements XSSimpleType, TypeInfo {
         else if (validationDV == DV_INTEGER) {
             return DV_DECIMAL;
         }
-        else if (Constants.SCHEMA_1_1_SUPPORT && (validationDV == DV_YEARMONTHDURATION || validationDV == DV_DAYTIMEDURATION)) {
+        else if (validationDV == DV_YEARMONTHDURATION || validationDV == DV_DAYTIMEDURATION) {
             return DV_DURATION;
         }
         else {

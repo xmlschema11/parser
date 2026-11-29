@@ -23,7 +23,6 @@ import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.Duration;
 import javax.xml.datatype.XMLGregorianCalendar;
 
-import org.apache.xerces.impl.Constants;
 import org.apache.xerces.jaxp.datatype.DatatypeFactoryImpl;
 import org.apache.xerces.xs.datatypes.XSDateTime;
 
@@ -415,6 +414,9 @@ public abstract class AbstractDateTimeDV extends TypeValidator {
 	 */
 	protected void validateDateTime(DateTimeData data, boolean isSchema11Type) {
 		
+		// normalize() needs it too, and it only receives the date
+		data.yearZeroAllowed = isSchema11Type;
+		
 		//REVISIT: should we throw an exception for not valid dates
 		//          or reporting an error message should be sufficient?
 	    /*
@@ -442,7 +444,7 @@ public abstract class AbstractDateTimeDV extends TypeValidator {
 					data.day = 1;
 					if (++data.month > 12) {
 						data.month = 1;
-						if (Constants.SCHEMA_1_1_SUPPORT) {
+						if (isSchema11Type) {
 							++data.year;
 						}
 						else if (++data.year == 0) {
@@ -636,7 +638,7 @@ public abstract class AbstractDateTimeDV extends TypeValidator {
 			temp=date.month+carry;
 			date.month=modulo(temp, 1, 13);
 			date.year=date.year+fQuotient(temp, 1, 13);
-            if(date.year == 0 && !Constants.SCHEMA_1_1_SUPPORT) {
+            if(date.year == 0 && !date.yearZeroAllowed) {
                 date.year = (date.timezoneHr < 0 || date.timezoneMin < 0)?1:-1;
             }
 		}
@@ -913,6 +915,7 @@ public abstract class AbstractDateTimeDV extends TypeValidator {
 		tempDate.utc = finalValue.utc;
 		tempDate.timezoneHr = finalValue.timezoneHr;
 		tempDate.timezoneMin = finalValue.timezoneMin;
+		tempDate.yearZeroAllowed = finalValue.yearZeroAllowed;
 	}
 	
 	/**
@@ -922,6 +925,8 @@ public abstract class AbstractDateTimeDV extends TypeValidator {
 		int year, month, day, hour, minute, utc;
 		double second;
 		int timezoneHr, timezoneMin;
+		// XML Schema 1.1 has the year 0000, XML Schema 1.0 does not
+		boolean yearZeroAllowed;
         private String originalValue;
         boolean normalized = true;
         
@@ -1066,6 +1071,7 @@ public abstract class AbstractDateTimeDV extends TypeValidator {
             dt.position = position;
             dt.timezoneHr = this.timezoneHr;
             dt.timezoneMin = this.timezoneMin;
+            dt.yearZeroAllowed = this.yearZeroAllowed;
             dt.unNormYear = this.unNormYear;
             dt.unNormMonth = this.unNormMonth;
             dt.unNormDay = this.unNormDay;
