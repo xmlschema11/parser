@@ -201,12 +201,12 @@ public class XSSimpleTypeDecl implements XSSimpleType, TypeInfo {
     static final String ANY_TYPE = "anyType";
 
     // XML Schema 1.1 type constants
-    public static final short YEARMONTHDURATION_DT      = 46;
-    public static final short DAYTIMEDURATION_DT        = 47;   
-    public static final short PRECISIONDECIMAL_DT       = 48;
-    public static final short ANYATOMICTYPE_DT          = 49;
-    public static final short ERROR_DT                  = 50;
-    public static final short DATETIMESTAMP_DT          = 51;
+    public static final short YEARMONTHDURATION_DT      = XSConstants.YEARMONTHDURATION_DT;
+    public static final short DAYTIMEDURATION_DT        = XSConstants.DAYTIMEDURATION_DT;
+    public static final short PRECISIONDECIMAL_DT       = XSConstants.PRECISIONDECIMAL_DT;
+    public static final short ANYATOMICTYPE_DT          = XSConstants.ANYATOMICTYPE_DT;
+    public static final short ERROR_DT                  = XSConstants.ERROR_DT;
+    public static final short DATETIMESTAMP_DT          = XSConstants.DATETIMESTAMP_DT;
 
     // DOM Level 3 TypeInfo Derivation Method constants
     static final int DERIVATION_ANY = 0;

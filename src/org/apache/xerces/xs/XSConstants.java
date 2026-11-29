@@ -342,5 +342,29 @@ public interface XSConstants {
      * The built-in type category is not available.
      */
     public static final short UNAVAILABLE_DT            = 45;
+    /**
+     * yearMonthDuration (XML Schema 1.1)
+     */
+    public static final short YEARMONTHDURATION_DT      = 46;
+    /**
+     * dayTimeDuration (XML Schema 1.1)
+     */
+    public static final short DAYTIMEDURATION_DT        = 47;
+    /**
+     * precisionDecimal (XML Schema 1.1 drafts)
+     */
+    public static final short PRECISIONDECIMAL_DT       = 48;
+    /**
+     * anyAtomicType (XML Schema 1.1)
+     */
+    public static final short ANYATOMICTYPE_DT          = 49;
+    /**
+     * error (XML Schema 1.1)
+     */
+    public static final short ERROR_DT                  = 50;
+    /**
+     * dateTimeStamp (XML Schema 1.1)
+     */
+    public static final short DATETIMESTAMP_DT          = 51;
     
 }
