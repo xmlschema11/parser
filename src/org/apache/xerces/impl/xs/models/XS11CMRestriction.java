@@ -521,7 +521,7 @@ public final class XS11CMRestriction implements XSElementDeclHelper {
                 }
             }
             // Didn't find a match, error.
-            if (d == idcd.length) {
+            if (d == sized) {
                 return false;
             }
         }
