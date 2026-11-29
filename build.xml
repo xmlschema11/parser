@@ -1663,6 +1663,25 @@ Authors:
         <expandproperties/>
       </filterchain>
     </copy>
+    <!-- the metadata for Gradle: it tells that this parser provides the classes of xerces:xercesImpl -->
+    <loadresource property="xerces.version">
+      <propertyresource name="parser.version"/>
+      <filterchain>
+        <tokenfilter>
+          <replaceregex pattern="-[0-9]+$" replace=""/>
+        </tokenfilter>
+      </filterchain>
+    </loadresource>
+    <length file="${maven.files}/${maven.name}.jar" property="maven.jar.size"/>
+    <checksum file="${maven.files}/${maven.name}.jar" algorithm="SHA-512" property="maven.jar.sha512"/>
+    <checksum file="${maven.files}/${maven.name}.jar" algorithm="SHA-256" property="maven.jar.sha256"/>
+    <checksum file="${maven.files}/${maven.name}.jar" algorithm="SHA-1" property="maven.jar.sha1"/>
+    <checksum file="${maven.files}/${maven.name}.jar" algorithm="MD5" property="maven.jar.md5"/>
+    <copy file="module.template.json" tofile="${maven.files}/${maven.name}.module">
+      <filterchain>
+        <expandproperties/>
+      </filterchain>
+    </copy>
     <!-- without gpg.keyname, gpg uses its default key -->
     <condition property="gpg.user" value="--local-user ${gpg.keyname}" else="">
       <isset property="gpg.keyname"/>
@@ -1672,13 +1691,13 @@ Authors:
       <arg value="--armor"/>
       <arg value="--detach-sign"/>
       <srcfile/>
-      <fileset dir="${maven.files}" includes="*.jar,*.pom"/>
+      <fileset dir="${maven.files}" includes="*.jar,*.pom,*.module"/>
     </apply>
     <checksum algorithm="MD5" fileext=".md5">
-      <fileset dir="${maven.files}" includes="*.jar,*.pom"/>
+      <fileset dir="${maven.files}" includes="*.jar,*.pom,*.module"/>
     </checksum>
     <checksum algorithm="SHA-1" fileext=".sha1">
-      <fileset dir="${maven.files}" includes="*.jar,*.pom"/>
+      <fileset dir="${maven.files}" includes="*.jar,*.pom,*.module"/>
     </checksum>
     <zip destfile="${build.dir}/${maven.name}-bundle.zip" basedir="${maven.dir}"/>
     <checksum algorithm="SHA-512" fileext=".sha512" pattern="{0}  {1}">

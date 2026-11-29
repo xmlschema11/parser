@@ -1,0 +1,97 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.xmlschema11",
+    "module": "xmlschema11-parser",
+    "version": "${parser.version}",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 7,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.xmlschema11",
+          "module": "xpath20",
+          "version": {
+            "requires": "${xpath2.version}"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "${maven.name}.jar",
+          "url": "${maven.name}.jar",
+          "size": ${maven.jar.size},
+          "sha512": "${maven.jar.sha512}",
+          "sha256": "${maven.jar.sha256}",
+          "sha1": "${maven.jar.sha1}",
+          "md5": "${maven.jar.md5}"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "io.github.xmlschema11",
+          "name": "xmlschema11-parser",
+          "version": "${parser.version}"
+        },
+        {
+          "group": "xerces",
+          "name": "xercesImpl",
+          "version": "${xerces.version}"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 7,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.xmlschema11",
+          "module": "xpath20",
+          "version": {
+            "requires": "${xpath2.version}"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "${maven.name}.jar",
+          "url": "${maven.name}.jar",
+          "size": ${maven.jar.size},
+          "sha512": "${maven.jar.sha512}",
+          "sha256": "${maven.jar.sha256}",
+          "sha1": "${maven.jar.sha1}",
+          "md5": "${maven.jar.md5}"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "io.github.xmlschema11",
+          "name": "xmlschema11-parser",
+          "version": "${parser.version}"
+        },
+        {
+          "group": "xerces",
+          "name": "xercesImpl",
+          "version": "${xerces.version}"
+        }
+      ]
+    }
+  ]
+}

@@ -36,7 +36,8 @@ XML Schema 1.0 is the default: to validate with XML Schema 1.1, ask for it.
 SchemaFactory factory = SchemaFactory.newInstance("http://www.w3.org/XML/XMLSchema/v1.1");
 ```
 
-The Java packages are the ones of Apache Xerces-J, so the two can't be used together.
+The Java packages are the ones of Apache Xerces-J, so this parser replaces it: the two can't be on the class path together.
+See [CLASSPATH.md](CLASSPATH.md) if another dependency of your project brings in Xerces-J.
 
 ## Build Instructions
 
