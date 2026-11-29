@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- the POM published on Maven Central: the maven-bundle target of build.xml fills in the versions -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.github.xmlschema11</groupId>
+  <artifactId>xmlschema11-parser</artifactId>
+  <version>${parser.version}</version>
+  <packaging>jar</packaging>
+
+  <name>XML Schema 1.1 parser</name>
+  <description>A Java XML parser with XML Schema 1.1 validation. It is a fork of the XML Schema 1.1 branch of Apache Xerces-J, and it is not affiliated with the Apache Software Foundation.</description>
+  <url>https://github.com/xmlschema11/parser</url>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <name>Michele Locati</name>
+      <url>https://github.com/mlocati</url>
+    </developer>
+  </developers>
+
+  <scm>
+    <connection>scm:git:https://github.com/xmlschema11/parser.git</connection>
+    <developerConnection>scm:git:https://github.com/xmlschema11/parser.git</developerConnection>
+    <url>https://github.com/xmlschema11/parser</url>
+  </scm>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.xmlschema11</groupId>
+      <artifactId>xpath20</artifactId>
+      <version>${xpath2.version}</version>
+    </dependency>
+    <!-- only needed by org.apache.xerces.util.XMLCatalogResolver -->
+    <dependency>
+      <groupId>xml-resolver</groupId>
+      <artifactId>xml-resolver</artifactId>
+      <version>1.2</version>
+      <optional>true</optional>
+    </dependency>
+  </dependencies>
+</project>

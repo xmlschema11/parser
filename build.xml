@@ -116,6 +116,8 @@ Authors:
 
     <filter token="year" value="${year}"/>
     <filter token="version" value="${parser.Version}"/>
+    <!-- for the manifest, instead of the exact JDK build -->
+    <filter token="java.specification.version" value="${java.specification.version}"/>
     <filter token="log" value="true"/>
     <filter token="verbose" value="true"/>
   </target>
@@ -340,7 +342,7 @@ Authors:
   <!-- =================================================================== -->
   <!-- Creates the implementation class package, including DOM Level 3     -->
   <!-- =================================================================== -->
-  <target name="jar" depends="compile">
+  <target name="jar" depends="-jar-timestamp, compile">
     <!-- take care of manifest file -->
     <filter token="java.version" value="${java.version}"/>
     <filter token="java.vendor" value="${java.vendor}"/>
@@ -351,7 +353,8 @@ Authors:
          basedir="${build.dest}"
          compress="true"
          includes="org/apache/**, META-INF/**"
-         manifest="${build.dir}/manifest.xerces">
+         manifest="${build.dir}/manifest.xerces"
+         modificationtime="${jar.timestamp}">
       <manifest>
         <attribute name="Automatic-Module-Name" value="org.apache.xerces"/>
         <attribute name="Ant-Version" value="${ant.version}"/>
@@ -1526,5 +1529,157 @@ Authors:
       </manifest>
       <metainf dir="." includes="LICENSE,NOTICE"/>
     </jar>
+  </target>
+
+  <!-- =================================================================== -->
+  <!-- Sets the date of the files in the jars                              -->
+  <!-- (a fixed one makes the jars reproducible)                           -->
+  <!-- =================================================================== -->
+  <target name="-jar-timestamp" depends="-jar-timestamp-env, -jar-timestamp-git">
+    <condition property="jar.timestamp.fixed">
+      <isset property="jar.timestamp"/>
+    </condition>
+    <!-- neither SOURCE_DATE_EPOCH nor git: the current time -->
+    <tstamp>
+      <format property="jar.timestamp" pattern="yyyy-MM-dd'T'HH:mm:ss'Z'" timezone="UTC"/>
+    </tstamp>
+  </target>
+
+  <target name="-jar-timestamp-env">
+    <property environment="env"/>
+    <fail message="SOURCE_DATE_EPOCH must be a number of seconds, not ${env.SOURCE_DATE_EPOCH}">
+      <condition>
+        <and>
+          <isset property="env.SOURCE_DATE_EPOCH"/>
+          <length string="${env.SOURCE_DATE_EPOCH}" when="greater" length="0"/>
+          <not>
+            <matches string="${env.SOURCE_DATE_EPOCH}" pattern="^[0-9]+$"/>
+          </not>
+        </and>
+      </condition>
+    </fail>
+    <condition property="jar.timestamp" value="${env.SOURCE_DATE_EPOCH}000">
+      <matches string="${env.SOURCE_DATE_EPOCH}" pattern="^[0-9]+$"/>
+    </condition>
+  </target>
+
+  <target name="-jar-timestamp-git" unless="jar.timestamp">
+    <exec executable="git" outputproperty="git.timestamp" errorproperty="git.error" resultproperty="git.result" failifexecutionfails="false">
+      <arg value="log"/>
+      <arg value="-1"/>
+      <arg value="--format=%ct000"/>
+    </exec>
+    <condition property="jar.timestamp" value="${git.timestamp}">
+      <equals arg1="${git.result}" arg2="0"/>
+    </condition>
+  </target>
+
+  <!-- =================================================================== -->
+  <!-- Creates the jars that Maven Central requires next to the main one   -->
+  <!-- =================================================================== -->
+  <macrodef name="maven-extra-jar">
+    <attribute name="classifier"/>
+    <element name="contents" implicit="true"/>
+    <sequential>
+      <jar jarfile="${build.dir}/${maven.name}-@{classifier}.jar" modificationtime="${jar.timestamp}">
+        <contents/>
+        <manifest>
+          <!-- instead of the exact JDK build -->
+          <attribute name="Created-By" value="${java.specification.version}"/>
+        </manifest>
+        <metainf dir="." includes="LICENSE,NOTICE"/>
+      </jar>
+    </sequential>
+  </macrodef>
+
+  <target name="-maven-name" depends="init">
+    <basename property="maven.name" file="${jar.parser}" suffix=".jar"/>
+  </target>
+
+  <target name="sources-jar" depends="-maven-name, -jar-timestamp">
+    <maven-extra-jar classifier="sources">
+      <fileset dir="${src.dir}" includes="org/apache/**"/>
+    </maven-extra-jar>
+  </target>
+
+  <target name="javadoc-jar" depends="-maven-name, -jar-timestamp, prepare-src">
+    <delete dir="${build.dir}/maven-javadoc"/>
+    <!-- en_US and UTF-8: otherwise the pages depend on the system -->
+    <javadoc packagenames="org.apache.*"
+             sourcepath="${build.src}" destdir="${build.dir}/maven-javadoc"
+             classpath="${tools.dir}/${jar.apis}:${tools.dir}/${jar.resolver}:${tools.dir}/${jar.serializer}:${tools.dir}/${jar.xpath2}"
+             locale="en_US" encoding="UTF-8" docencoding="UTF-8" charset="UTF-8"
+             source="${javac.source}"
+             windowtitle="${parser.Name} ${parser.Version}"
+             additionalparam="-Xdoclint:none -notimestamp -quiet"
+             failonerror="true">
+      <tag name="xerces.internal" description="INTERNAL: usage of this class is not supported, it may be altered or removed at any time."/>
+      <tag name="xerces.experimental" description="EXPERIMENTAL: this class should not be considered stable, it is likely to be altered or replaced in the future."/>
+    </javadoc>
+    <maven-extra-jar classifier="javadoc">
+      <fileset dir="${build.dir}/maven-javadoc"/>
+    </maven-extra-jar>
+  </target>
+
+  <!-- =================================================================== -->
+  <!-- Creates the bundle to upload to the Central Portal: signed jars,    -->
+  <!-- POM and checksums in the Maven layout                               -->
+  <!-- =================================================================== -->
+  <target name="-check-maven" depends="init, -jar-timestamp">
+    <fail message="Set the version of the release: -Dparser.Version=X.Y.Z-N -Dparser.version=X.Y.Z-N">
+      <condition>
+        <not>
+          <and>
+            <matches string="${parser.version}" pattern="^[0-9]+\.[0-9]+\.[0-9]+-[1-9][0-9]*$"/>
+            <equals arg1="${parser.Version}" arg2="${parser.version}"/>
+          </and>
+        </not>
+      </condition>
+    </fail>
+    <!-- the jars store the dates in the time zone of the JVM -->
+    <fail message="The time zone must be UTC: set ANT_OPTS=-Duser.timezone=UTC">
+      <condition>
+        <not>
+          <equals arg1="${user.timezone}" arg2="UTC"/>
+        </not>
+      </condition>
+    </fail>
+    <fail unless="jar.timestamp.fixed" message="Set SOURCE_DATE_EPOCH, or build from a git repository"/>
+  </target>
+
+  <!-- clean: so that the jars don't contain stale files -->
+  <target name="maven-bundle" depends="-check-maven, clean, jar, sources-jar, javadoc-jar">
+    <property name="maven.dir" value="${build.dir}/maven"/>
+    <property name="maven.files" value="${maven.dir}/io/github/xmlschema11/xmlschema11-parser/${parser.version}"/>
+    <mkdir dir="${maven.files}"/>
+    <copy todir="${maven.files}">
+      <fileset dir="${build.dir}" includes="${maven.name}.jar, ${maven.name}-sources.jar, ${maven.name}-javadoc.jar"/>
+    </copy>
+    <copy file="pom.template.xml" tofile="${maven.files}/${maven.name}.pom">
+      <filterchain>
+        <expandproperties/>
+      </filterchain>
+    </copy>
+    <!-- without gpg.keyname, gpg uses its default key -->
+    <condition property="gpg.user" value="--local-user ${gpg.keyname}" else="">
+      <isset property="gpg.keyname"/>
+    </condition>
+    <apply executable="gpg" dir="${maven.files}" failonerror="true">
+      <arg line="${gpg.user}"/>
+      <arg value="--armor"/>
+      <arg value="--detach-sign"/>
+      <srcfile/>
+      <fileset dir="${maven.files}" includes="*.jar,*.pom"/>
+    </apply>
+    <checksum algorithm="MD5" fileext=".md5">
+      <fileset dir="${maven.files}" includes="*.jar,*.pom"/>
+    </checksum>
+    <checksum algorithm="SHA-1" fileext=".sha1">
+      <fileset dir="${maven.files}" includes="*.jar,*.pom"/>
+    </checksum>
+    <zip destfile="${build.dir}/${maven.name}-bundle.zip" basedir="${maven.dir}"/>
+    <checksum algorithm="SHA-512" fileext=".sha512" pattern="{0}  {1}">
+      <fileset dir="${build.dir}" includes="${maven.name}.jar, ${maven.name}-sources.jar, ${maven.name}-javadoc.jar"/>
+    </checksum>
   </target>
 </project>

@@ -1,5 +1,5 @@
 Manifest-Version: 1.0
-Created-By: @java.version@ (@java.vendor@)
+Created-By: @java.specification.version@
 
 Name: org/apache/xerces/impl/
 Comment: @impl.name@ 
