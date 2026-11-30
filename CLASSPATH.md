@@ -23,6 +23,8 @@ The libraries that need it then use this parser, which has the same classes.
 
 With Java 8 remember that Xerces-J also brings in `xml-apis`, which is still needed: see the [README](README.md#usage).
 
+Xerces-J is the most common case, but not the only one: see [Other copies of the same classes](#other-copies-of-the-same-classes).
+
 ## Maven
 
 To find the dependencies that bring in Xerces-J:
@@ -143,6 +145,29 @@ configurations.all {
     exclude(group = "xerces", module = "xercesImpl")
 }
 ```
+
+## Other copies of the same classes
+
+Xerces-J with XML Schema 1.1 was never published on Maven Central by Apache, so over the years others published their own copies of it, and of the XPath 2.0 processor it needs.
+These are the ones known at the time of writing.
+
+With the classes of this parser:
+
+- `org.exist-db.thirdparty.xerces:xercesImpl`
+- `com.evolvedbinary.thirdparty.xerces:xercesImpl`
+- `org.ibissource:ibis-xerces`
+- `com.rackspace.apache:xerces2-xsd11`
+- `org.opengis.cite.xerces:xercesImpl-xsd11`
+
+With the classes of [its XPath 2.0 processor](https://github.com/xmlschema11/xpath20):
+
+- `org.exist-db.thirdparty.org.eclipse.wst.xml:xpath2`
+- `com.evolvedbinary.thirdparty.org.eclipse.wst.xml:xpath2`
+- `org.opengis.cite.eclipse.webtools.sse:org.eclipse.wst.xml.xpath2.processor`
+- `com.rackspace.eclipse.webtools.sourceediting:org.eclipse.wst.xml.xpath2.processor`
+
+What is described above applies to them too: keep them out of the class path, using their coordinates instead of `xerces:xercesImpl` in the exclusions for [Maven](#maven) or [Gradle](#gradle).
+Gradle doesn't detect these conflicts by itself, because this parser only declares that it provides the classes of `xerces:xercesImpl`.
 
 ## Libraries
 
