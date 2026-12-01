@@ -2348,14 +2348,12 @@ public class AssertionTests extends XercesAbstractTestCase {
             Validator v = s.newValidator();
 		    v.setErrorHandler(this);
             v.validate(new StreamSource(xmlfile));
-            assertTrue(failureList.size() == 2);
+            // data(.) is xs:untypedAtomic, so only the first of the two assertions fails
+            assertTrue(failureList.size() == 1);
             // test expected error messages
             List expectedMsgList = new ArrayList();
             FailureMesgFragments mesgFragments = new FailureMesgFragments();
             mesgFragments.setMessageFragment("cvc-assertion: Assertion evaluation ('data(.) instance of xs:string') for element 'X' on schema type '#AnonType_X' did not succeed.");
-            expectedMsgList.add(mesgFragments);
-            mesgFragments = new FailureMesgFragments();
-            mesgFragments.setMessageFragment("cvc-assertion: Assertion evaluation ('data(.) instance of xs:anyAtomicType') for element 'X' on schema type '#AnonType_X' did not succeed.");
             expectedMsgList.add(mesgFragments);
             assertTrue(areErrorMessagesConsistent(expectedMsgList));
 		} catch(Exception ex) {
