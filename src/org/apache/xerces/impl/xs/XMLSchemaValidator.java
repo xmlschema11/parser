@@ -1512,7 +1512,7 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
         }
 
         //process type alternatives
-        if (fTypeAlternativesChecking && fCurrentElemDecl != null) {
+        if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1 && fTypeAlternativesChecking && fCurrentElemDecl != null) {
            fTypeAlternative = fTypeAlternativeValidator.getTypeAlternative(fCurrentElemDecl, element, attributes, fInheritableAttrList, fNamespaceContext, fLocator.getExpandedSystemId());           
            if (fTypeAlternative != null) {
                fCurrentType = fTypeAlternative.getTypeDefinition();
