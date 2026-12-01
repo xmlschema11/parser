@@ -61,7 +61,7 @@ import org.apache.xerces.xs.XSTypeDefinition;
 public class XSDAssertionValidator {
     
     // the context XMLSchemaValidator instance
-    XMLSchemaValidatorImpl fXmlSchemaValidator = null;
+    XMLSchemaValidator fXmlSchemaValidator = null;
     
     // assertion processor object reference
     XMLAssertHandler fAssertionProcessor = null;
@@ -73,7 +73,7 @@ public class XSDAssertionValidator {
     /*
      * Class constructor.
      */
-    public XSDAssertionValidator(XMLSchemaValidatorImpl xmlSchemaValidator) {
+    public XSDAssertionValidator(XMLSchemaValidator xmlSchemaValidator) {
        this.fXmlSchemaValidator = xmlSchemaValidator; 
     }
 

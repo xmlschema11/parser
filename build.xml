@@ -1243,7 +1243,7 @@ Authors:
 
     <!-- HACK: Remove references to schema validation support from org.apache.xerces.jaxp -->
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/SAXParserImpl.java" 
-             token="import org.apache.xerces.impl.xs.XMLSchemaValidatorImpl;" value=""/>
+             token="import org.apache.xerces.impl.xs.XMLSchemaValidator;" value=""/>
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/SAXParserImpl.java" 
              token="import org.apache.xerces.jaxp.validation.XSGrammarPoolContainer;" value=""/>
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/SAXParserImpl.java" 
@@ -1255,7 +1255,7 @@ Authors:
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/SAXParserImpl.java" 
              token="(grammar instanceof XSGrammarPoolContainer)" value="(grammar != null)"/>
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/SAXParserImpl.java" 
-             token="new XMLSchemaValidatorImpl();" value="null;"/>
+             token="new XMLSchemaValidator();" value="null;"/>
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/SAXParserImpl.java" 
              token="((XSGrammarPoolContainer) grammar).getXMLSchemaVersion();" value="null;"/>
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/SAXParserImpl.java" 
@@ -1270,7 +1270,7 @@ Authors:
              token="fSAXParser.fUnparsedEntityHandler.reset();" value=""/>
 
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/DocumentBuilderImpl.java" 
-             token="import org.apache.xerces.impl.xs.XMLSchemaValidatorImpl;" value=""/>
+             token="import org.apache.xerces.impl.xs.XMLSchemaValidator;" value=""/>
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/DocumentBuilderImpl.java" 
              token="import org.apache.xerces.jaxp.validation.XSGrammarPoolContainer;" value=""/>
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/DocumentBuilderImpl.java" 
@@ -1282,7 +1282,7 @@ Authors:
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/DocumentBuilderImpl.java" 
              token="(grammar instanceof XSGrammarPoolContainer)" value="(grammar != null)"/>
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/DocumentBuilderImpl.java" 
-             token="new XMLSchemaValidatorImpl();" value="null;"/>
+             token="new XMLSchemaValidator();" value="null;"/>
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/DocumentBuilderImpl.java" 
              token="((XSGrammarPoolContainer) grammar).getXMLSchemaVersion();" value="null;"/>
     <replace file="${build.dir}/src/org/apache/xerces/jaxp/DocumentBuilderImpl.java" 

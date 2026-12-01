@@ -477,7 +477,7 @@ public class CoreDOMImplementationImpl
             }
             return (RevalidationHandler) (ObjectFactory
                     .newInstance(
-                        "org.apache.xerces.impl.xs.XMLSchemaValidatorImpl",
+                        "org.apache.xerces.impl.xs.XMLSchemaValidator",
                         ObjectFactory.findClassLoader(),
                         true));
         }

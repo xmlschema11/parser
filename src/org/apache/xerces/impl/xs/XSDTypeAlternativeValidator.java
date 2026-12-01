@@ -48,12 +48,12 @@ import org.apache.xerces.xs.datatypes.ObjectList;
 public class XSDTypeAlternativeValidator {          
     
     // the context XMLSchemaValidator instance
-    XMLSchemaValidatorImpl fXmlSchemaValidator = null;
+    XMLSchemaValidator fXmlSchemaValidator = null;
     
     /*
      * Class constructor.
      */
-    public XSDTypeAlternativeValidator(XMLSchemaValidatorImpl xmlSchemaValidator) {
+    public XSDTypeAlternativeValidator(XMLSchemaValidator xmlSchemaValidator) {
        this.fXmlSchemaValidator = xmlSchemaValidator;
     }
     
