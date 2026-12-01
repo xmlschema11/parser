@@ -101,6 +101,14 @@ import org.xml.sax.SAXNotSupportedException;
  */
 public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLComponent, XMLDocumentFilter, RevalidationHandler {
 
+    // Schema grammar loader: declared here as in Xerces-J 2.12.2, since tools read it via reflection
+    protected final XMLSchemaLoader fSchemaLoader =
+        new XMLSchemaLoader(
+                fXSIErrorReporter.fErrorReporter,
+                fGrammarBucket,
+                fSubGroupHandler,
+                fCMBuilder);
+
     //
     // XMLComponent methods
     //
@@ -1058,6 +1066,10 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
     //
     // Protected methods
     //
+
+    protected XMLSchemaLoader getSchemaLoader() {
+        return fSchemaLoader;
+    }
 
     /** ensure element stack capacity */
     void ensureStackCapacity() {

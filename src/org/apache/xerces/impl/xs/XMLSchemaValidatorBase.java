@@ -86,7 +86,7 @@ import org.apache.xerces.xs.datatypes.ObjectList;
  * @author Mukul Gandhi IBM
  * @version $Id$
  */
-public class XMLSchemaValidatorBase implements XSElementDeclHelper, FieldActivator {
+public abstract class XMLSchemaValidatorBase implements XSElementDeclHelper, FieldActivator {
     
     protected XMLSchemaValidatorBase() {
        // NO OP  
@@ -484,12 +484,7 @@ public class XMLSchemaValidatorBase implements XSElementDeclHelper, FieldActivat
     protected final CMBuilder fCMBuilder = new CMBuilder(nodeFactory);
     
     // Schema grammar loader
-    protected final XMLSchemaLoader fSchemaLoader =
-        new XMLSchemaLoader(
-                fXSIErrorReporter.fErrorReporter,
-                fGrammarBucket,
-                fSubGroupHandler,
-                fCMBuilder);
+    protected abstract XMLSchemaLoader getSchemaLoader();
 
     // state
 
@@ -854,7 +849,7 @@ public class XMLSchemaValidatorBase implements XSElementDeclHelper, FieldActivat
                         }
                     }
                     if (toParseSchema) {
-                        grammar = fSchemaLoader.loadSchema(fXSDDescription, xis, fLocationPairs);
+                        grammar = getSchemaLoader().loadSchema(fXSDDescription, xis, fLocationPairs);
                     }
                 } 
                 catch (IOException ex) {
