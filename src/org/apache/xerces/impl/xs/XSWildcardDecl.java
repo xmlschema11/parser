@@ -183,11 +183,15 @@ public class XSWildcardDecl implements XSWildcard {
             case NSCONSTRAINT_LIST:
                 if (fNamespaceList.length == 0)
                     break;
+                int count = fNamespaceList.length;
+                // ##other also excludes the absent namespace: describe it as XSD 1.0 does
+                if (fType == NSCONSTRAINT_NOT && count == 2 && fNamespaceList[1] == null)
+                    count = 1;
                 buffer.append("\"");
                 if (fNamespaceList[0] != null)
                     buffer.append(fNamespaceList[0]);
                 buffer.append("\"");
-                for (int i = 1; i < fNamespaceList.length; i++) {
+                for (int i = 1; i < count; i++) {
                     buffer.append(",\"");
                     if (fNamespaceList[i] != null)
                         buffer.append(fNamespaceList[i]);
