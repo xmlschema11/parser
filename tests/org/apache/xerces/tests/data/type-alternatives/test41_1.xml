@@ -1,0 +1,10 @@
+<Example>
+   <X kind="a" value="PT60M">1</X>
+   <X kind="a" value="PT2H">hello</X>
+   <X kind="b" value="PT2H" other="PT90M">2</X>
+   <X kind="b" value="PT1H" other="PT90M">hello</X>
+   <X kind="c" value="P12M">3</X>
+   <X kind="c" value="P13M">hello</X>
+   <X kind="d" value="P1Y" other="P13M">4</X>
+   <X kind="d" value="P1Y" other="P12M">hello</X>
+</Example>

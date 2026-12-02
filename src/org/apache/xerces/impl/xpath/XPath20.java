@@ -349,7 +349,7 @@ class CompNode extends XPathSyntaxTreeNode {
             
             // check whether the two types are comparable
             if (DataMatcher.isComparable(dt1, dt2, null, null)) {
-                obj1 = simpleType.validate(child1.getValue(attributes, nsContext), null, null);
+                obj1 = child1.getValue(attributes, nsContext);
                 obj2 = child2.getValue(attributes, nsContext);
                 return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
             } else {

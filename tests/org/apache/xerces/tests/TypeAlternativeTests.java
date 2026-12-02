@@ -399,6 +399,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test40", 4);
 	}
 
+	// the text of a duration value is not always valid for the type of the value
+	public void testCTA45() throws Exception {
+		assertIntegerTypeSelected(false, "test41", 4);
+	}
+
+	public void testCTA46() throws Exception {
+		assertIntegerTypeSelected(true, "test41", 4);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));
