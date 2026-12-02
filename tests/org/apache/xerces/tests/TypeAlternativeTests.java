@@ -345,6 +345,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test34", 2);
 	}
 
+	// strings and booleans can be compared with <, <=, > and >=
+	public void testCTA33() throws Exception {
+		assertIntegerTypeSelected(false, "test35", 8);
+	}
+
+	public void testCTA34() throws Exception {
+		assertIntegerTypeSelected(true, "test35", 8);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));

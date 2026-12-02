@@ -489,8 +489,23 @@ class DataMatcher {
                 return !type.isEqual(value1, value2);
             }
             else {
-                //only equality can be tested upon unordered types
-                return false;
+                // these types have no order in XSD, but strings and booleans have one in XPath
+                int order;
+                if (value1 instanceof String && value2 instanceof String) {
+                    order = compareCodepoints((String) value1, (String) value2);
+                }
+                else if (value1 instanceof Boolean && value2 instanceof Boolean) {
+                    order = ((Boolean) value1).compareTo((Boolean) value2);
+                }
+                else {
+                    return false;
+                }
+                switch (comparator) {
+                   case CompNode.GT: return order > 0;
+                   case CompNode.GE: return order >= 0;
+                   case CompNode.LT: return order < 0;
+                   default: return order <= 0;
+                }
             }
         }
 
@@ -506,6 +521,20 @@ class DataMatcher {
         
         return false;
         
+    }
+
+    // String.compareTo compares UTF-16 code units, which sorts supplementary characters differently
+    private static int compareCodepoints(String s1, String s2) {
+        int i1 = 0, i2 = 0;
+        while (i1 < s1.length() && i2 < s2.length()) {
+            int c1 = s1.codePointAt(i1), c2 = s2.codePointAt(i2);
+            if (c1 != c2) {
+                return c1 < c2 ? -1 : 1;
+            }
+            i1 += Character.charCount(c1);
+            i2 += Character.charCount(c2);
+        }
+        return (s1.length() - i1) - (s2.length() - i2);
     }
 
     /**

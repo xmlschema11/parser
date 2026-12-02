@@ -1,0 +1,17 @@
+<Example>
+   <X kind="a" name="apple">1</X>
+   <X kind="a" name="zebra">hello</X>
+   <X kind="a" name="m">hello</X>
+   <X kind="a">hello</X>
+   <X kind="b" name="b" other="a">2</X>
+   <X kind="b" name="a" other="a">3</X>
+   <X kind="b" name="a" other="b">hello</X>
+   <X kind="b" name="10" other="9">hello</X>
+   <X kind="b" name="&#x10000;" other="&#xFFFD;">4</X>
+   <X kind="c" name="zebra">5</X>
+   <X kind="c" name="m">hello</X>
+   <X kind="c">6</X>
+   <X kind="d" name="false" other="true">7</X>
+   <X kind="d" name="true" other="false">hello</X>
+   <X kind="d" name="0" other="1">8</X>
+</Example>
