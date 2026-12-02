@@ -197,7 +197,7 @@ public class XPath20Parser {
             case SYMBOL_LE:
             case SYMBOL_GE:
                 comp = Comparator();
-                n2 = CastExpr();
+                n2 = ValueExpr();
                 return new CompNode(comp, n1, n2);
                 
             default:

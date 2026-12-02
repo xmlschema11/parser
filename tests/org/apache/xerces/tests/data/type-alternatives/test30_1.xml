@@ -1,0 +1,11 @@
+<Example>
+   <X kind="a" date="2020-01-01">1</X>
+   <X kind="a" date="2020-01-02">hello</X>
+   <X kind="a">hello</X>
+   <X kind="b" level="9" max="10">2</X>
+   <X kind="b" level="10" max="9">hello</X>
+   <X kind="b" level="1">hello</X>
+   <X kind="c" level="01">3</X>
+   <X kind="c" level="2">hello</X>
+   <X date="2020-01-01">hello</X>
+</Example>

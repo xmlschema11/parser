@@ -300,6 +300,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test29", 5);
 	}
 
+	// a constructor function can be the second operand of a comparison
+	public void testCTA23() throws Exception {
+		assertIntegerTypeSelected(false, "test30", 3);
+	}
+
+	public void testCTA24() throws Exception {
+		assertIntegerTypeSelected(true, "test30", 3);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));
