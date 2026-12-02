@@ -347,6 +347,13 @@ class CompNode extends XPathSyntaxTreeNode {
             }
             short dt2 = simpleType.getBuiltInKind();
             
+            XSSimpleTypeDecl relatedType = getRelatedType(dt1, dt2);
+            if (relatedType != null) {
+                obj1 = child1.getValue(attributes, nsContext);
+                obj2 = child2.getValue(attributes, nsContext);
+                return DataMatcher.compareActualValues(obj1, obj2, comp, relatedType);
+            }
+
             // check whether the two types are comparable
             if (DataMatcher.isComparable(dt1, dt2, null, null)) {
                 obj1 = child1.getValue(attributes, nsContext);
@@ -393,6 +400,30 @@ class CompNode extends XPathSyntaxTreeNode {
             throw new XPathException("Invalid comparison");
         }
  
+    }
+
+    // the type to compare two different types that XPath can compare
+    private XSSimpleTypeDecl getRelatedType(short dt1, short dt2) {
+        if (dt1 == dt2) {
+            return null;
+        }
+        if (isDateTime(dt1) && isDateTime(dt2)) {
+            return (XSSimpleTypeDecl) dvFactory.getBuiltInType("dateTime");
+        }
+        // two durations of different types can be equal, but they have no order
+        if (isDuration(dt1) && isDuration(dt2) && (comp == EQ || comp == NE)) {
+            return (XSSimpleTypeDecl) dvFactory.getBuiltInType("duration");
+        }
+        return null;
+    }
+
+    private static boolean isDateTime(short dt) {
+        return dt == XSConstants.DATETIME_DT || dt == XSConstants.DATETIMESTAMP_DT;
+    }
+
+    private static boolean isDuration(short dt) {
+        return dt == XSConstants.DURATION_DT || dt == XSConstants.YEARMONTHDURATION_DT
+                || dt == XSConstants.DAYTIMEDURATION_DT;
     }
 }
 

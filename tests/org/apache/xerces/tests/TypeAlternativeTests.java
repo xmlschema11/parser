@@ -408,6 +408,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test41", 4);
 	}
 
+	// two different types, one derived from the other or both from a third
+	public void testCTA47() throws Exception {
+		assertIntegerTypeSelected(false, "test42", 4);
+	}
+
+	public void testCTA48() throws Exception {
+		assertIntegerTypeSelected(true, "test42", 4);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));

@@ -1,0 +1,10 @@
+<Example>
+   <X kind="a" value="PT60M" other="PT1H">1</X>
+   <X kind="a" value="PT24H" other="P1M">hello</X>
+   <X kind="b" value="P1Y" other="PT1H">2</X>
+   <X kind="b" value="P0Y" other="PT0S">hello</X>
+   <X kind="c" value="2020-01-01T00:00:00Z" other="2020-01-01T01:00:00+01:00">3</X>
+   <X kind="c" value="2020-01-01T00:00:00Z" other="2020-01-01T01:00:00Z">hello</X>
+   <X kind="d" value="2020-01-01T00:00:00Z" other="2019-01-01T00:00:00Z">4</X>
+   <X kind="d" value="2018-01-01T00:00:00Z" other="2019-01-01T00:00:00Z">hello</X>
+</Example>
