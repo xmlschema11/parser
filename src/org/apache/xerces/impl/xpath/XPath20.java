@@ -33,6 +33,7 @@ import org.apache.xerces.xni.QName;
 import org.apache.xerces.xni.XMLAttributes;
 import org.apache.xerces.xs.ShortList;
 import org.apache.xerces.xs.XSConstants;
+import org.apache.xerces.xs.datatypes.XSDecimal;
 import org.apache.xerces.xs.datatypes.XSDouble;
 
 /**
@@ -106,6 +107,11 @@ abstract class XPathSyntaxTreeNode {
         return null;
     }
     
+    // the value in its own type: getValue gives every number as a double
+    public Object getTypedValue(XMLAttributes attributes, NamespaceContext nsContext) throws Exception {
+        return getValue(attributes, nsContext);
+    }
+
     // whether the value is the empty sequence
     public boolean isEmpty(XMLAttributes attributes) throws Exception {
         return false;
@@ -151,6 +157,15 @@ class LiteralNode extends XPathSyntaxTreeNode {
             type = dvFactory.getBuiltInType("string");
         }
         return type.validate(value, null, null);
+    }
+
+    public Object getTypedValue(XMLAttributes attributes, NamespaceContext nsContext) throws Exception {
+        if (!isNumeric) {
+            return getValue(attributes, nsContext);
+        }
+        // a numeric literal without an exponent is an integer or a decimal
+        boolean hasExponent = value.indexOf('e') >= 0 || value.indexOf('E') >= 0;
+        return dvFactory.getBuiltInType(hasExponent ? "double" : "decimal").validate(value, null, null);
     }
     
     public String getStringValue() {
@@ -342,6 +357,13 @@ class CompNode extends XPathSyntaxTreeNode {
             
         } else if (type1 == TYPE_DOUBLE && type2 == TYPE_DOUBLE) {
             // numeric and numeric
+            obj1 = child1.getTypedValue(attributes, nsContext);
+            obj2 = child2.getTypedValue(attributes, nsContext);
+            if (obj1 instanceof XSDecimal && obj2 instanceof XSDecimal) {
+                // integers and decimals are compared exactly, the other numbers as doubles
+                simpleType = (XSSimpleTypeDecl) dvFactory.getBuiltInType("decimal");
+                return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
+            }
             obj1 = child1.getValue(attributes, nsContext);
             obj2 = child2.getValue(attributes, nsContext);
             simpleType = (XSSimpleTypeDecl) dvFactory.getBuiltInType("double");
@@ -417,6 +439,15 @@ class CastNode extends XPathSyntaxTreeNode {
     }
 
     public Object getValue(XMLAttributes attributes, NamespaceContext nsContext) throws Exception {
+        Object obj = getTypedValue(attributes, nsContext);
+        //Workaround (this is here because double validator can only validate double values)
+        if (obj != null && castedType.getNumeric()) {
+           obj = dvFactory.getBuiltInType("double").validate(obj, null, null);
+        }
+        return obj;
+    }
+
+    public Object getTypedValue(XMLAttributes attributes, NamespaceContext nsContext) throws Exception {
         if (isEmpty(attributes)) {
             return null;
         }
@@ -432,11 +463,6 @@ class CastNode extends XPathSyntaxTreeNode {
         } else {
             //literal cast (perform using the string value of the literal node)
             obj = type.validate(child.getStringValue(), null, null);
-        }
-        
-        //Workaround (this is here because double validator can only validate double values)
-        if (type.getNumeric()) {
-           obj = dvFactory.getBuiltInType("double").validate(obj, null, null);
         }
         return obj;
     }

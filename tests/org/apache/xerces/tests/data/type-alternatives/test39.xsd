@@ -1,0 +1,39 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+   <xs:element name="Example">
+      <xs:complexType>
+         <xs:sequence>
+            <xs:element name="X" maxOccurs="unbounded">
+               <xs:alternative test="@kind = 'a' and xs:integer(@value) = 9007199254740993" type="integerValue" />
+               <xs:alternative test="@kind = 'b' and xs:integer(@value) &gt; xs:integer(@other)" type="integerValue" />
+               <xs:alternative test="@kind = 'c' and xs:decimal(@value) != 0.1" type="integerValue" />
+               <xs:alternative test="@kind = 'd' and 0.1 &lt; 0.10000000000000000001" type="integerValue" />
+               <xs:alternative type="stringValue" />
+            </xs:element>
+         </xs:sequence>
+      </xs:complexType>
+   </xs:element>
+
+   <xs:complexType name="integerValue">
+      <xs:simpleContent>
+         <xs:extension base="xs:integer">
+            <xs:attributeGroup ref="attributes" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+
+   <xs:complexType name="stringValue">
+      <xs:simpleContent>
+         <xs:extension base="xs:string">
+            <xs:attributeGroup ref="attributes" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+
+   <xs:attributeGroup name="attributes">
+      <xs:attribute name="kind" type="xs:string" />
+      <xs:attribute name="value" type="xs:string" />
+      <xs:attribute name="other" type="xs:string" />
+   </xs:attributeGroup>
+
+</xs:schema>

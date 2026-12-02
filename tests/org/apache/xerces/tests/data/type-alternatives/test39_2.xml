@@ -1,0 +1,6 @@
+<Example>
+   <X kind="a" value="9007199254740993">hello</X>
+   <X kind="b" value="9007199254740993" other="9007199254740992">hello</X>
+   <X kind="c" value="0.10000000000000000001">hello</X>
+   <X kind="d">hello</X>
+</Example>

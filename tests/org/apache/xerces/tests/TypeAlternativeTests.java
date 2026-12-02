@@ -381,6 +381,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test38", 4);
 	}
 
+	// integers and decimals are compared exactly, not as doubles
+	public void testCTA41() throws Exception {
+		assertIntegerTypeSelected(false, "test39", 4);
+	}
+
+	public void testCTA42() throws Exception {
+		assertIntegerTypeSelected(true, "test39", 4);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));
