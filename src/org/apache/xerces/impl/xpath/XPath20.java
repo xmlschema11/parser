@@ -477,6 +477,11 @@ class DataMatcher {
 
     public static boolean compareActualValues(Object value1, Object value2, int comparator, XSSimpleTypeDecl type) {
 
+        // NaN is different from every value, itself included, and it has no order
+        if (isNaN(value1) || isNaN(value2)) {
+            return comparator == CompNode.NE;
+        }
+
         TypeValidator typeValidator = type.getTypeValidator();
         short ordered = type.getOrdered();
 
@@ -521,6 +526,10 @@ class DataMatcher {
         
         return false;
         
+    }
+
+    private static boolean isNaN(Object value) {
+        return value instanceof XSDouble && Double.isNaN(((XSDouble) value).getValue());
     }
 
     // String.compareTo compares UTF-16 code units, which sorts supplementary characters differently

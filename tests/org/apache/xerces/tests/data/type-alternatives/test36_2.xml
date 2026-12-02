@@ -1,0 +1,7 @@
+<Example>
+   <X kind="a" level="1">hello</X>
+   <X kind="b" level="NaN">hello</X>
+   <X kind="c" level="NaN">hello</X>
+   <X kind="c" level="9">hello</X>
+   <X kind="d" level="1">hello</X>
+</Example>

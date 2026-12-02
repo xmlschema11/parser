@@ -354,6 +354,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test35", 8);
 	}
 
+	// NaN is different from every value, itself included, and it has no order
+	public void testCTA35() throws Exception {
+		assertIntegerTypeSelected(false, "test36", 5);
+	}
+
+	public void testCTA36() throws Exception {
+		assertIntegerTypeSelected(true, "test36", 5);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));
