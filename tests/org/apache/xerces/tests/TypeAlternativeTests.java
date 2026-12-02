@@ -327,6 +327,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test32", 3);
 	}
 
+	// a number used as a boolean is false when it is zero or NaN
+	public void testCTA29() throws Exception {
+		assertIntegerTypeSelected(false, "test33", 5);
+	}
+
+	public void testCTA30() throws Exception {
+		assertIntegerTypeSelected(true, "test33", 5);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));

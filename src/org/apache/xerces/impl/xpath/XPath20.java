@@ -31,6 +31,7 @@ import org.apache.xerces.xni.QName;
 import org.apache.xerces.xni.XMLAttributes;
 import org.apache.xerces.xs.ShortList;
 import org.apache.xerces.xs.XSConstants;
+import org.apache.xerces.xs.datatypes.XSDouble;
 
 /**
  * Bare minimal XPath 2.0 implementation for schema type alternatives.
@@ -91,6 +92,12 @@ abstract class XPathSyntaxTreeNode {
         dvFactory = SchemaDVFactory.getInstance(SCHEMA11_FACTORY_CLASS);
     }
 
+    // a number is false when it is zero or NaN
+    protected static boolean toBoolean(XSDouble number) {
+        double value = number.getValue();
+        return value != 0 && !Double.isNaN(value);
+    }
+
     public abstract boolean evaluate(QName element, XMLAttributes attributes, NamespaceContext nsContext) throws Exception;
     
     public Object getValue(XMLAttributes attributes, NamespaceContext nsContext) throws Exception {
@@ -127,7 +134,7 @@ class LiteralNode extends XPathSyntaxTreeNode {
     public boolean evaluate(QName element, XMLAttributes attributes, NamespaceContext nsContext) throws Exception {
         Object obj = getValue(attributes, nsContext);
         if (isNumeric) {
-            return obj != null && 0.0 != ((Double) obj).doubleValue();
+            return obj != null && toBoolean((XSDouble) obj);
         } 
         else {
             return obj != null && value.length() != 0;
@@ -390,8 +397,8 @@ class CastNode extends XPathSyntaxTreeNode {
         }
         // If $arg is a singleton value of any numeric type or a type derived from a numeric type, fn:boolean returns false if the operand value is NaN or is numerically equal to zero; otherwise it returns true.
         // TODO: should check type and handle different numeric types differntly
-        if (obj instanceof Double) {
-            return ((Double)obj).doubleValue() != 0;
+        if (obj instanceof XSDouble) {
+            return toBoolean((XSDouble) obj);
         }
         // In all other cases, fn:boolean raises a type error [err:FORG0006].
         // TODO: need to distinguish between node (true) and other simple types (false).
