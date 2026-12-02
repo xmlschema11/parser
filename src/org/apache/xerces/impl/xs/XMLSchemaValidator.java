@@ -1939,7 +1939,7 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
             
             // delegate to assertions validator subcomponent
             if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
-                assertionValidatorEndElementDelegate(element);            
+                assertionValidatorEndElementDelegate(element, false);
             }
             
             return augs;
@@ -2022,7 +2022,7 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
         // delegate to assertions validator subcomponent
         if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
             try {
-               assertionValidatorEndElementDelegate(element); 
+               assertionValidatorEndElementDelegate(element, true);
             }
             catch(Exception ex) {
                throw new XMLParseException(fLocator, ex.getMessage());
@@ -2103,7 +2103,7 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
     /*
      * Delegate to assertions validator endElement handler.
      */
-    private void assertionValidatorEndElementDelegate(QName element) {
+    private void assertionValidatorEndElementDelegate(QName element, boolean validated) {
         
         // initialize augmentation information to be passed to assertions processor
         Augmentations assertAugs = new AugmentationsImpl();
@@ -2112,6 +2112,10 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
         assertElemPSVI.fTypeDecl = fCurrentType;
         assertElemPSVI.fNotation = fNotation;
         assertElemPSVI.fGrammars = fGrammarBucket.getGrammars();
+        if (validated) {
+            // the XPath processor reads the schema normalized value from here
+            assertElemPSVI.fValue.copyFrom(fValidatedInfo);
+        }
         assertAugs.putItem(Constants.ELEMENT_PSVI, assertElemPSVI);
         assertAugs.putItem(XSAssertConstants.isAssertProcNeededForUnionElem, Boolean.valueOf(fIsAssertProcessingNeededForSTUnionElem));            
         fAssertionValidator.handleEndElement(element, assertAugs);

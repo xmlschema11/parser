@@ -2901,4 +2901,36 @@ public class AssertionTests extends XercesAbstractTestCase {
 		}
 	}
 	
+	// the values are written with the whitespace that their types ignore
+	public void testAssert164() {
+		String xmlfile = fDataDir+"/assertions/whitespace/test6_1.xml";
+		String schemapath = fDataDir+"/assertions/whitespace/test6.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			assertNull(fErrSysId);
+			assertNull(fFatErrSysId);
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	public void testAssert165() {
+		String xmlfile = fDataDir+"/assertions/whitespace/test6_2.xml";
+		String schemapath = fDataDir+"/assertions/whitespace/test6.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			assertTrue(failureList.size() == 7);
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
 }

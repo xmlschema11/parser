@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="i" type="xs:integer"/>
+                <xs:element name="b" type="xs:boolean"/>
+                <xs:element name="k" type="xs:token"/>
+                <xs:element name="l">
+                    <xs:simpleType>
+                        <xs:list itemType="xs:integer"/>
+                    </xs:simpleType>
+                </xs:element>
+                <xs:element name="u">
+                    <xs:simpleType>
+                        <xs:union memberTypes="xs:integer xs:boolean"/>
+                    </xs:simpleType>
+                </xs:element>
+                <xs:element name="s" type="xs:string"/>
+            </xs:sequence>
+            <xs:attribute name="n" type="xs:integer"/>
+            <xs:assert test="@n = 1"/>
+            <xs:assert test="i = 1"/>
+            <xs:assert test="b = true()"/>
+            <xs:assert test="k = 'a b' and string-length(k) = 3"/>
+            <xs:assert test="count(data(l)) = 2 and data(l)[2] = 2"/>
+            <xs:assert test="u = 1"/>
+            <xs:assert test="string-length(s) = 5"/>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
