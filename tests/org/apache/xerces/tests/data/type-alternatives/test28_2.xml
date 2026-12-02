@@ -1,0 +1,8 @@
+<Example>
+   <X kind="a">hello</X>
+   <X flag="1">hello</X>
+   <X kind="b">hello</X>
+   <X kind="c">hello</X>
+   <X kind="d">hello</X>
+   <X kind="e" level="2">hello</X>
+</Example>

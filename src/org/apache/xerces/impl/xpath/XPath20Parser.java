@@ -169,7 +169,7 @@ public class XPath20Parser {
             }
             n1 = SimpleValue();
             consumeToken(CLOSE_PARAN);
-            n1 = new CastNode(n1, name);
+            n1 = new CastNode(n1, name, true);
             switch ((nextTokenIndex == -1) ? nextToken() : nextTokenIndex) {
             case SYMBOL_EQ:
             case SYMBOL_NE:
@@ -274,7 +274,7 @@ public class XPath20Parser {
             consumeToken(OPEN_PARAN);
             XPathSyntaxTreeNode n1 = SimpleValue();
             consumeToken(CLOSE_PARAN);
-            return new CastNode(n1, name);
+            return new CastNode(n1, name, true);
         case SYMBOL_AT:
         case NUMERIC_LITERAL:
         case STRING_LITERAL:
@@ -295,14 +295,16 @@ public class XPath20Parser {
             consumeToken(KEYWORD_CAST);
             consumeToken(KEYWORD_AS);
             name = QName();
+            boolean emptyAllowed = false;
             switch ((nextTokenIndex == -1) ? nextToken() : nextTokenIndex) {
             case SYMBOL_QUESTION:
                 consumeToken(SYMBOL_QUESTION);
+                emptyAllowed = true;
                 break;
             default:
                 array1[6] = gen;
             }
-            return new CastNode(n, name);
+            return new CastNode(n, name, emptyAllowed);
             
         default:
             array1[7] = gen;

@@ -97,6 +97,11 @@ abstract class XPathSyntaxTreeNode {
         return null;
     }
     
+    // whether the value is the empty sequence
+    public boolean isEmpty(XMLAttributes attributes) throws Exception {
+        return false;
+    }
+
     public String getStringValue() {
         return null;
     }
@@ -196,6 +201,10 @@ class AttrNode extends XPathSyntaxTreeNode {
         return attrValue;
     }
 
+    public boolean isEmpty(XMLAttributes attributes) {
+        return attributes.getValue(name.uri, name.localpart) == null;
+    }
+
     public int getType() {
         return TYPE_UNTYPED;
     }
@@ -221,6 +230,10 @@ class CompNode extends XPathSyntaxTreeNode {
     }
 
     public boolean evaluate(QName element, XMLAttributes attributes, NamespaceContext nsContext) throws Exception {
+        // a comparison with the empty sequence is false, it is not an error
+        if (child1.isEmpty(attributes) || child2.isEmpty(attributes)) {
+            return false;
+        }
         int type1 = child1.getType();
         int type2 = child2.getType();
         Object obj1, obj2;
@@ -345,9 +358,12 @@ class CompNode extends XPathSyntaxTreeNode {
 class CastNode extends XPathSyntaxTreeNode {
     private XSSimpleType castedType;
     private XPathSyntaxTreeNode child;
+    // true for constructor functions and for "cast as T?"
+    private boolean emptyAllowed;
 
-    public CastNode(XPathSyntaxTreeNode child, QName type) throws XPathException {
+    public CastNode(XPathSyntaxTreeNode child, QName type, boolean emptyAllowed) throws XPathException {
         this.child = child;
+        this.emptyAllowed = emptyAllowed;
         if (!XMLConstants.W3C_XML_SCHEMA_NS_URI.equals(type.uri)) {
             throw new XPathException("Casted type is not a built-in type");
         }
@@ -385,7 +401,20 @@ class CastNode extends XPathSyntaxTreeNode {
         return true;
     }
 
+    public boolean isEmpty(XMLAttributes attributes) throws Exception {
+        if (!child.isEmpty(attributes)) {
+            return false;
+        }
+        if (!emptyAllowed) {
+            throw new XPathException("The empty sequence cannot be cast");
+        }
+        return true;
+    }
+
     public Object getValue(XMLAttributes attributes, NamespaceContext nsContext) throws Exception {
+        if (isEmpty(attributes)) {
+            return null;
+        }
         XSSimpleType type = getSimpleType();
         
         Object obj;
