@@ -78,8 +78,8 @@ Authors:
     <property name='jar.resolver' value='resolver.jar'/>
     <property name='jar.serializer' value='serializer.jar'/>
     <!-- the XPath 2.0 processor: the get-xpath2 target downloads it from Maven Central -->
-    <property name='xpath2.version' value='1.4.0'/>
-    <property name='xpath2.sha512' value='79aa11ae4cbadb203ac1fb6578969f9d66219433d6139cfebb717da1cae7e0bd3aedbc858cdc6a4680547f33f4b03e85b66e000641170170e250c035c00b2690'/>
+    <property name='xpath2.version' value='1.5.0'/>
+    <property name='xpath2.sha512' value='eb9254118c911713d33b79b8ba3d0a1114ebe048febebceaf0f49aa44ec274e781420b273d887f832d03865df314702ea0908b1708d6d12b8e24c3c1fb1db8c9'/>
     <property name='jar.xpath2' value='xpath20-${xpath2.version}.jar'/>
     
     <!-- deliberately using 4.10 since 4.11 and later require a separate hamcrest jar -->
