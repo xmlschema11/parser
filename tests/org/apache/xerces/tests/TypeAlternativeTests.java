@@ -390,6 +390,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test39", 4);
 	}
 
+	// a float becomes a double with the same value, and a decimal compared with a float becomes a float
+	public void testCTA43() throws Exception {
+		assertIntegerTypeSelected(false, "test40", 4);
+	}
+
+	public void testCTA44() throws Exception {
+		assertIntegerTypeSelected(true, "test40", 4);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));

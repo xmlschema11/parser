@@ -35,6 +35,7 @@ import org.apache.xerces.xs.ShortList;
 import org.apache.xerces.xs.XSConstants;
 import org.apache.xerces.xs.datatypes.XSDecimal;
 import org.apache.xerces.xs.datatypes.XSDouble;
+import org.apache.xerces.xs.datatypes.XSFloat;
 
 /**
  * Bare minimal XPath 2.0 implementation for schema type alternatives.
@@ -364,6 +365,18 @@ class CompNode extends XPathSyntaxTreeNode {
                 simpleType = (XSSimpleTypeDecl) dvFactory.getBuiltInType("decimal");
                 return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
             }
+            if ((obj1 instanceof XSFloat || obj1 instanceof XSDecimal)
+                    && (obj2 instanceof XSFloat || obj2 instanceof XSDecimal)) {
+                // a float is compared with a float or a decimal as floats
+                simpleType = (XSSimpleTypeDecl) dvFactory.getBuiltInType("float");
+                if (obj1 instanceof XSDecimal) {
+                    obj1 = simpleType.validate(obj1, null, null);
+                }
+                if (obj2 instanceof XSDecimal) {
+                    obj2 = simpleType.validate(obj2, null, null);
+                }
+                return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
+            }
             obj1 = child1.getValue(attributes, nsContext);
             obj2 = child2.getValue(attributes, nsContext);
             simpleType = (XSSimpleTypeDecl) dvFactory.getBuiltInType("double");
@@ -442,6 +455,13 @@ class CastNode extends XPathSyntaxTreeNode {
         Object obj = getTypedValue(attributes, nsContext);
         //Workaround (this is here because double validator can only validate double values)
         if (obj != null && castedType.getNumeric()) {
+           if (obj instanceof XSFloat) {
+               float number = ((XSFloat) obj).getValue();
+               if (!Float.isNaN(number) && !Float.isInfinite(number)) {
+                   // the double has the value of the float, not its text: 0.1 becomes 0.10000000149011612
+                   obj = Double.toString((double) number);
+               }
+           }
            obj = dvFactory.getBuiltInType("double").validate(obj, null, null);
         }
         return obj;
@@ -604,7 +624,8 @@ class DataMatcher {
     }
 
     private static boolean isNaN(Object value) {
-        return value instanceof XSDouble && Double.isNaN(((XSDouble) value).getValue());
+        return value instanceof XSDouble && Double.isNaN(((XSDouble) value).getValue())
+                || value instanceof XSFloat && Float.isNaN(((XSFloat) value).getValue());
     }
 
     // String.compareTo compares UTF-16 code units, which sorts supplementary characters differently
