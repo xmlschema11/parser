@@ -131,11 +131,13 @@ public class XPath20ParserTokenManager {
         switch (curChar) {
         case 34:
             if ((active0 & 0x400000L) != 0L)
-                return jjStartNfaWithStates_0(1, 22, 4);
+                // an empty string literal: ESCAPE_QUOTE would win over it
+                return jjStartNfaWithStates_0(1, 24, 4);
             break;
         case 39:
             if ((active0 & 0x800000L) != 0L)
-                return jjStartNfaWithStates_0(1, 23, 9);
+                // an empty string literal: ESCAPE_APOS would win over it
+                return jjStartNfaWithStates_0(1, 24, 9);
             break;
         case 61:
             if ((active0 & 0x1000L) != 0L)

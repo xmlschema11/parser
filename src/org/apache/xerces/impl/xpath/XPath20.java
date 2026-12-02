@@ -130,7 +130,7 @@ class LiteralNode extends XPathSyntaxTreeNode {
             return obj != null && 0.0 != ((Double) obj).doubleValue();
         } 
         else {
-            return obj != null;
+            return obj != null && value.length() != 0;
         }
     }
 

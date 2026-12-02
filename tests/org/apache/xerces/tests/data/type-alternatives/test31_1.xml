@@ -1,0 +1,11 @@
+<Example>
+   <X kind="a" flag="">1</X>
+   <X kind="a" flag="1">hello</X>
+   <X kind="a">hello</X>
+   <X kind="b" flag="1">2</X>
+   <X kind="b" flag="">hello</X>
+   <X kind="b">3</X>
+   <X kind="c" flag="">4</X>
+   <X kind="c" flag="1">hello</X>
+   <X flag="">hello</X>
+</Example>

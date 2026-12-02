@@ -1,0 +1,6 @@
+<Example>
+   <X kind="a" flag="">hello</X>
+   <X kind="b" flag="1">hello</X>
+   <X kind="b">hello</X>
+   <X kind="c" flag="">hello</X>
+</Example>
