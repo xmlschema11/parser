@@ -232,6 +232,11 @@ Authors:
     <copy file="${src.dir}/org/apache/xerces/dom/org.w3c.dom.DOMImplementationSourceList"
       tofile="${build.dest}/META-INF/services/org.w3c.dom.DOMImplementationSourceList"/>
 
+    <!-- the GraalVM native-image metadata of the classes and resources loaded by name -->
+    <copy todir="${build.dest}/META-INF/native-image">
+      <fileset dir="${src.dir}/META-INF/native-image"/>
+    </copy>
+
     <!-- copy src files -->
     <copy todir="${build.src}">
         <fileset 

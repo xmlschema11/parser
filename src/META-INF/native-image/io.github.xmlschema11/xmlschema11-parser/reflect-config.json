@@ -1,0 +1,14 @@
+[
+  { "name": "org.apache.xerces.dom.DOMXSImplementationSourceImpl", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+  { "name": "org.apache.xerces.impl.dtd.XMLDTDLoader", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+  { "name": "org.apache.xerces.impl.dv.dtd.DTDDVFactoryImpl", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+  { "name": "org.apache.xerces.impl.dv.dtd.XML11DTDDVFactoryImpl", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+  { "name": "org.apache.xerces.impl.dv.xs.ExtendedSchemaDVFactoryImpl", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+  { "name": "org.apache.xerces.impl.dv.xs.Schema11DVFactoryImpl", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+  { "name": "org.apache.xerces.impl.dv.xs.SchemaDVFactoryImpl", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+  { "name": "org.apache.xerces.impl.xs.XMLSchemaLoader", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+  { "name": "org.apache.xerces.impl.xs.XSMessageFormatter", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+  { "name": "org.apache.xerces.parsers.XIncludeAwareParserConfiguration", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+  { "name": "org.apache.xerces.parsers.XIncludeParserConfiguration", "methods": [{ "name": "<init>", "parameterTypes": [] }] },
+  { "name": "org.apache.xerces.parsers.XPointerParserConfiguration", "methods": [{ "name": "<init>", "parameterTypes": [] }] }
+]

@@ -1,0 +1,19 @@
+{
+  "resources": {
+    "includes": [
+      { "pattern": "\\QMETA-INF/services/org.w3c.dom.DOMImplementationSourceList\\E" }
+    ]
+  },
+  "bundles": [
+    { "name": "org.apache.xerces.impl.msg.DOMMessages" },
+    { "name": "org.apache.xerces.impl.msg.DatatypeMessages" },
+    { "name": "org.apache.xerces.impl.msg.JAXPValidationMessages" },
+    { "name": "org.apache.xerces.impl.msg.SAXMessages" },
+    { "name": "org.apache.xerces.impl.msg.XIncludeMessages" },
+    { "name": "org.apache.xerces.impl.msg.XMLMessages" },
+    { "name": "org.apache.xerces.impl.msg.XMLSchemaMessages" },
+    { "name": "org.apache.xerces.impl.msg.XMLSerializerMessages" },
+    { "name": "org.apache.xerces.impl.msg.XPointerMessages" },
+    { "name": "org.apache.xerces.impl.xpath.regex.message" }
+  ]
+}
