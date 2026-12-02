@@ -435,6 +435,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test44", 6);
 	}
 
+	// a timezone can move a time to another day
+	public void testCTA53() throws Exception {
+		assertIntegerTypeSelected(false, "test45", 4);
+	}
+
+	public void testCTA54() throws Exception {
+		assertIntegerTypeSelected(true, "test45", 4);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));

@@ -1,0 +1,6 @@
+<Example>
+   <X kind="a" value="23:30:00-05:00" other="10:00:00Z">1</X>
+   <X kind="b" value="08:00:00+09:00" other="17:00:00-06:00">1</X>
+   <X kind="c" value="23:30:00-05:00" other="12:00:00">1</X>
+   <X kind="d" value="00:30:00+02:00" other="10:00:00Z">1</X>
+</Example>

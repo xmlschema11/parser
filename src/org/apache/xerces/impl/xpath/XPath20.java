@@ -23,11 +23,15 @@ import java.math.BigInteger;
 
 import javax.xml.XMLConstants;
 
+import org.apache.xerces.impl.Constants;
 import org.apache.xerces.impl.dv.SchemaDVFactory;
+import org.apache.xerces.impl.dv.ValidationContext;
 import org.apache.xerces.impl.dv.XSSimpleType;
 import org.apache.xerces.impl.dv.xs.AbstractDateTimeDV;
 import org.apache.xerces.impl.dv.xs.TypeValidator;
+import org.apache.xerces.impl.dv.xs.TypeValidatorHelper;
 import org.apache.xerces.impl.dv.xs.XSSimpleTypeDecl;
+import org.apache.xerces.impl.validation.ValidationState;
 import org.apache.xerces.util.SymbolTable;
 import org.apache.xerces.xni.NamespaceContext;
 import org.apache.xerces.xni.QName;
@@ -92,9 +96,17 @@ abstract class XPathSyntaxTreeNode {
 
     private static final String SCHEMA11_FACTORY_CLASS = "org.apache.xerces.impl.dv.xs.Schema11DVFactoryImpl";
     protected static SchemaDVFactory dvFactory;
+    private static final ValidationState xsd11Context = new ValidationState();
     
     static {
         dvFactory = SchemaDVFactory.getInstance(SCHEMA11_FACTORY_CLASS);
+        xsd11Context.setExtraChecking(false);
+        xsd11Context.setTypeValidatorHelper(TypeValidatorHelper.getInstance(Constants.SCHEMA_VERSION_1_1));
+    }
+
+    // a timezone can move a time to another day: XPath keeps that day, like XSD 1.1, and XSD 1.0 drops it
+    protected static ValidationContext contextOf(XSSimpleType type) {
+        return type.getBuiltInKind() == XSConstants.TIME_DT ? xsd11Context : null;
     }
 
     // a number is false when it is zero or NaN
@@ -158,7 +170,7 @@ class LiteralNode extends XPathSyntaxTreeNode {
         } else {
             type = dvFactory.getBuiltInType("string");
         }
-        return type.validate(value, null, null);
+        return type.validate(value, contextOf(type), null);
     }
 
     public Object getTypedValue(XMLAttributes attributes, NamespaceContext nsContext) throws Exception {
@@ -267,7 +279,7 @@ class CompNode extends XPathSyntaxTreeNode {
             String attrValue = child1.getValue(attributes, nsContext).toString();
             simpleType = (XSSimpleTypeDecl) dvFactory.getBuiltInType("double");
             //cast the attribute value into double as per the XPath 2.0 general comparison rules
-            obj1 = simpleType.validate(attrValue, null, null);
+            obj1 = simpleType.validate(attrValue, contextOf(simpleType), null);
             obj2 = child2.getValue(attributes, nsContext);
             return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
             
@@ -276,7 +288,7 @@ class CompNode extends XPathSyntaxTreeNode {
             String attrValue = child1.getValue(attributes, nsContext).toString();
             simpleType = (XSSimpleTypeDecl) dvFactory.getBuiltInType("string");
             //cast the attribute value into string as per the XPath 2.0 general comparison rules
-            obj1 = simpleType.validate(attrValue, null, null);
+            obj1 = simpleType.validate(attrValue, contextOf(simpleType), null);
             obj2 = child2.getValue(attributes, nsContext);
             return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
             
@@ -286,7 +298,7 @@ class CompNode extends XPathSyntaxTreeNode {
             simpleType = (XSSimpleTypeDecl) dvFactory.getBuiltInType("double");
             obj1 = child1.getValue(attributes, nsContext);
             //cast the attribute value into double as per the XPath 2.0 general comparison rules
-            obj2 = simpleType.validate(attrValue, null, null);
+            obj2 = simpleType.validate(attrValue, contextOf(simpleType), null);
             return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
             
         } else if (type1 == TYPE_STRING && type2 == TYPE_UNTYPED) {
@@ -295,7 +307,7 @@ class CompNode extends XPathSyntaxTreeNode {
             simpleType = (XSSimpleTypeDecl) dvFactory.getBuiltInType("string");
             obj1 = child1.getValue(attributes, nsContext);
             //cast the attribute value into string as per the XPath 2.0 general comparison rules
-            obj2 = simpleType.validate(attrValue, null, null);
+            obj2 = simpleType.validate(attrValue, contextOf(simpleType), null);
             return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
             
         } else if (type1 == TYPE_UNTYPED && type2 == TYPE_UNTYPED) {
@@ -304,8 +316,8 @@ class CompNode extends XPathSyntaxTreeNode {
             String attrVal2 = child2.getValue(attributes, nsContext).toString();
             simpleType = (XSSimpleTypeDecl) dvFactory.getBuiltInType("string");
             //cast the both attribute values into string as per the XPath 2.0 general comparison rules
-            obj1 = simpleType.validate(attrVal1, null, null);
-            obj2 = simpleType.validate(attrVal2, null, null);
+            obj1 = simpleType.validate(attrVal1, contextOf(simpleType), null);
+            obj2 = simpleType.validate(attrVal2, contextOf(simpleType), null);
             return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
             
         } else if (type1 == TYPE_UNTYPED && type2 == TYPE_OTHER) {
@@ -317,7 +329,7 @@ class CompNode extends XPathSyntaxTreeNode {
                 throw new XPathException("Casted type is not a built-in type");
             }
             //try to cast the attribute value into the type of the cast expression
-            obj1 = simpleType.validate(attrVal, null, null);
+            obj1 = simpleType.validate(attrVal, contextOf(simpleType), null);
             obj2 = child2.getValue(attributes, nsContext);
             return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
             
@@ -331,7 +343,7 @@ class CompNode extends XPathSyntaxTreeNode {
             }
             obj1 = child1.getValue(attributes, nsContext);
             //try to cast the attribute value into the type of the cast expression
-            obj2 = simpleType.validate(attrVal, null, null);
+            obj2 = simpleType.validate(attrVal, contextOf(simpleType), null);
             return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
             
         } else if (type1 == TYPE_OTHER && type2 == TYPE_OTHER) {
@@ -378,10 +390,10 @@ class CompNode extends XPathSyntaxTreeNode {
                 // a float is compared with a float or a decimal as floats
                 simpleType = (XSSimpleTypeDecl) dvFactory.getBuiltInType("float");
                 if (obj1 instanceof XSDecimal) {
-                    obj1 = simpleType.validate(obj1, null, null);
+                    obj1 = simpleType.validate(obj1, contextOf(simpleType), null);
                 }
                 if (obj2 instanceof XSDecimal) {
-                    obj2 = simpleType.validate(obj2, null, null);
+                    obj2 = simpleType.validate(obj2, contextOf(simpleType), null);
                 }
                 return DataMatcher.compareActualValues(obj1, obj2, comp, simpleType);
             }
@@ -509,12 +521,12 @@ class CastNode extends XPathSyntaxTreeNode {
         if (child.getType() == TYPE_UNTYPED) {
             //attribute cast
             String attrValue = child.getValue(attributes, nsContext).toString();
-            obj = type.validate(attrValue, null, null);
+            obj = type.validate(attrValue, contextOf(type), null);
         } else if (child.getType() == TYPE_DOUBLE) {
-            obj = type.validate(castNumber(child.getStringValue()), null, null);
+            obj = type.validate(castNumber(child.getStringValue()), contextOf(type), null);
         } else {
             //literal cast (perform using the string value of the literal node)
-            obj = type.validate(child.getStringValue(), null, null);
+            obj = type.validate(child.getStringValue(), contextOf(type), null);
         }
         return obj;
     }
