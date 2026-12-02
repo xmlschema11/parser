@@ -92,6 +92,20 @@ public abstract class AbstractDateTimeDV extends TypeValidator {
 	    return ((DateTimeData)value).hasTimeZone();
 	}
 	
+	// the order in XPath, where a value without a timezone is in the implicit timezone: here it is UTC
+	public int compareInUTC(Object value1, Object value2) {
+		DateTimeData date1 = (DateTimeData)value1;
+		DateTimeData date2 = (DateTimeData)value2;
+		if (date1.utc == date2.utc) {
+			return compareOrder(date1, date2);
+		}
+		// a value with a timezone is already in UTC
+		DateTimeData tempDate = new DateTimeData(null, this);
+		cloneDate(date2, tempDate);
+		tempDate.utc = date1.utc;
+		return compareOrder(date1, tempDate);
+	}
+	
 	/**
 	 * Compare algorithm described in dateDime (3.2.7).
 	 * Duration datatype overwrites this method

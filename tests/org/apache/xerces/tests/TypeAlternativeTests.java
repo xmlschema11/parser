@@ -426,6 +426,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test43", 4);
 	}
 
+	// a date or a time without a timezone is in the implicit timezone, which is UTC
+	public void testCTA51() throws Exception {
+		assertIntegerTypeSelected(false, "test44", 6);
+	}
+
+	public void testCTA52() throws Exception {
+		assertIntegerTypeSelected(true, "test44", 6);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));

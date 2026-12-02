@@ -1,0 +1,41 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+   <xs:element name="Example">
+      <xs:complexType>
+         <xs:sequence>
+            <xs:element name="X" maxOccurs="unbounded">
+               <xs:alternative test="@kind = 'a' and xs:dateTime(@value) != xs:dateTime(@other)" type="stringValue" />
+               <xs:alternative test="@kind = 'b' and xs:date(@value) > xs:date(@other)" type="stringValue" />
+               <xs:alternative test="@kind = 'c' and xs:time(@value) >= xs:time(@other)" type="stringValue" />
+               <xs:alternative test="@kind = 'd' and not(xs:dateTime(@other) &lt;= xs:dateTime(@value))" type="stringValue" />
+               <xs:alternative test="@kind = 'e' and not(xs:gYear(@value) = xs:gYear(@other))" type="stringValue" />
+               <xs:alternative test="@kind = 'f' and xs:dateTimeStamp(@value) > xs:dateTime(@other)" type="stringValue" />
+               <xs:alternative type="integerValue" />
+            </xs:element>
+         </xs:sequence>
+      </xs:complexType>
+   </xs:element>
+
+   <xs:complexType name="integerValue">
+      <xs:simpleContent>
+         <xs:extension base="xs:integer">
+            <xs:attributeGroup ref="attributes" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+
+   <xs:complexType name="stringValue">
+      <xs:simpleContent>
+         <xs:extension base="xs:string">
+            <xs:attributeGroup ref="attributes" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+
+   <xs:attributeGroup name="attributes">
+      <xs:attribute name="kind" type="xs:string" />
+      <xs:attribute name="value" type="xs:string" />
+      <xs:attribute name="other" type="xs:string" />
+   </xs:attributeGroup>
+
+</xs:schema>

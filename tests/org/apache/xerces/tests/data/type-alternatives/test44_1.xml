@@ -1,0 +1,8 @@
+<Example>
+   <X kind="a" value="2020-01-01T12:00:00" other="2020-01-01T12:00:00Z">1</X>
+   <X kind="b" value="2020-01-01" other="2020-01-01Z">1</X>
+   <X kind="c" value="10:00:00" other="11:00:00Z">1</X>
+   <X kind="d" value="2020-01-01T09:00:00" other="2020-01-01T10:00:00+02:00">1</X>
+   <X kind="e" value="2020" other="2020Z">1</X>
+   <X kind="f" value="2020-01-01T12:00:00Z" other="2020-01-01T13:00:00">1</X>
+</Example>

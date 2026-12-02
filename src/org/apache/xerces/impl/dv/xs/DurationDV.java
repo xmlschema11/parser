@@ -187,6 +187,11 @@ public class DurationDV extends AbstractDateTimeDV {
         return date;
     }
 
+    // a duration has no timezone
+    public int compareInUTC(Object value1, Object value2) {
+        return compare(value1, value2);
+    }
+
     /**
      * Compares 2 given durations. (refer to W3C Schema Datatypes "3.2.6 duration")
      *

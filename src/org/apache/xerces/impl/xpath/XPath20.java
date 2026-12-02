@@ -25,6 +25,7 @@ import javax.xml.XMLConstants;
 
 import org.apache.xerces.impl.dv.SchemaDVFactory;
 import org.apache.xerces.impl.dv.XSSimpleType;
+import org.apache.xerces.impl.dv.xs.AbstractDateTimeDV;
 import org.apache.xerces.impl.dv.xs.TypeValidator;
 import org.apache.xerces.impl.dv.xs.XSSimpleTypeDecl;
 import org.apache.xerces.util.SymbolTable;
@@ -645,13 +646,21 @@ class DataMatcher {
         }
 
         //if the type is ordered then the corresponding TypeValidator should know how to compare the values
+        int order;
+        if (typeValidator instanceof AbstractDateTimeDV) {
+            // in XSD a value with a timezone and one without may have no order: in XPath they always have one
+            order = ((AbstractDateTimeDV) typeValidator).compareInUTC(value1, value2);
+        }
+        else {
+            order = typeValidator.compare(value1, value2);
+        }
         switch (comparator) {
-           case CompNode.EQ: return typeValidator.compare(value1, value2) == 0;
-           case CompNode.NE: return typeValidator.compare(value1, value2) != 0;
-           case CompNode.GT: return typeValidator.compare(value1, value2) > 0;
-           case CompNode.GE: return typeValidator.compare(value1, value2) >= 0;
-           case CompNode.LT: return typeValidator.compare(value1, value2) < 0;
-           case CompNode.LE: return typeValidator.compare(value1, value2) <= 0;
+           case CompNode.EQ: return order == 0;
+           case CompNode.NE: return order != 0;
+           case CompNode.GT: return order > 0;
+           case CompNode.GE: return order >= 0;
+           case CompNode.LT: return order < 0;
+           case CompNode.LE: return order <= 0;
         }
         
         return false;
