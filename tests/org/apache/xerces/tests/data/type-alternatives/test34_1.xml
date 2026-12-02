@@ -1,0 +1,9 @@
+<Example>
+   <X kind="a" date="2020-01-01">hello</X>
+   <X kind="a">hello</X>
+   <X kind="b">1</X>
+   <X kind="b" date="2020-01-01">hello</X>
+   <X kind="c">2</X>
+   <X kind="c" date="2020-01-01">hello</X>
+   <X date="2020-01-01">hello</X>
+</Example>

@@ -401,8 +401,7 @@ class CastNode extends XPathSyntaxTreeNode {
             return toBoolean((XSDouble) obj);
         }
         // In all other cases, fn:boolean raises a type error [err:FORG0006].
-        // TODO: need to distinguish between node (true) and other simple types (false).
-        return true;
+        throw new XPathException("The value can't be converted to a boolean");
     }
 
     public boolean isEmpty(XMLAttributes attributes) throws Exception {
