@@ -363,6 +363,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test36", 5);
 	}
 
+	// anyURI and the types derived from string can be compared with strings
+	public void testCTA37() throws Exception {
+		assertIntegerTypeSelected(false, "test37", 4);
+	}
+
+	public void testCTA38() throws Exception {
+		assertIntegerTypeSelected(true, "test37", 4);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));

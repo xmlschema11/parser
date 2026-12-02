@@ -1,0 +1,10 @@
+<Example>
+   <X kind="a" name="x">1</X>
+   <X kind="a" name="y">hello</X>
+   <X kind="b" name=" a ">2</X>
+   <X kind="b" name="z">hello</X>
+   <X kind="c" name="a" other="b">3</X>
+   <X kind="c" name="a" other="a">hello</X>
+   <X kind="d" name="u" other="u">4</X>
+   <X kind="d" name="u" other="v">hello</X>
+</Example>

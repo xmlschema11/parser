@@ -444,7 +444,9 @@ class CastNode extends XPathSyntaxTreeNode {
     public int getType() {
         if (castedType.getNumeric()) {
             return TYPE_DOUBLE;
-        } else if (castedType.getName().equals("string")) {
+        } else if (castedType.getPrimitiveKind() == XSSimpleType.PRIMITIVE_STRING
+                || castedType.getPrimitiveKind() == XSSimpleType.PRIMITIVE_ANYURI) {
+            // the types derived from string are strings too, and anyURI is promoted to string
             return TYPE_STRING;
         } else {
             return TYPE_OTHER;
