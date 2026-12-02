@@ -1,0 +1,8 @@
+<Example>
+   <X kind="a" flag="It's">1</X>
+   <X kind="a" flag="It''s">hello</X>
+   <X kind="b" flag='say "hi"'>2</X>
+   <X kind="b" flag='say ""hi""'>hello</X>
+   <X kind="c" flag="It''s">3</X>
+   <X kind="c" flag="It's">hello</X>
+</Example>

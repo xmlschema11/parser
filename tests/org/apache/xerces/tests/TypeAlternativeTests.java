@@ -318,6 +318,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test31", 4);
 	}
 
+	// inside a string literal a doubled delimiter stands for a single one
+	public void testCTA27() throws Exception {
+		assertIntegerTypeSelected(false, "test32", 3);
+	}
+
+	public void testCTA28() throws Exception {
+		assertIntegerTypeSelected(true, "test32", 3);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));

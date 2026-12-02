@@ -1,0 +1,5 @@
+<Example>
+   <X kind="a" flag="It's">hello</X>
+   <X kind="b" flag='say "hi"'>hello</X>
+   <X kind="c" flag="It''s">hello</X>
+</Example>

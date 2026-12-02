@@ -345,8 +345,10 @@ public class XPath20Parser {
             
         case STRING_LITERAL:
             t = consumeToken(STRING_LITERAL);
+            String delimiter = t.image.substring(0, 1);
+            // inside a string literal a doubled delimiter stands for a single one
             return new LiteralNode(t.image.substring(1, t.image
-                    .length() - 1), false);
+                    .length() - 1).replace(delimiter + delimiter, delimiter), false);
             
         default:
             array1[9] = gen;
