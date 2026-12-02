@@ -257,11 +257,38 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
             FailureMesgFragments mesgFragments = new FailureMesgFragments();
             mesgFragments.setMessageFragment("c-cta-xpath-b: The CTA XPath expression such as ('/E1') starting with / or // is not acceptable, while in 'cta-full' mode (since a CTA XPath tree is rooted at a parentless element).");
             expectedMsgList.add(mesgFragments);
-            assertTrue(areErrorMessagesConsistent(expectedMsgList));            
+            assertTrue(areErrorMessagesConsistent(expectedMsgList));
 		} catch(Exception ex) {
 		   ex.printStackTrace();
 		   assertTrue(false);
 		}
+	}
+
+	public void testCTA15() throws Exception {
+		assertChainsOfOperators(false);
+	}
+
+	public void testCTA16() throws Exception {
+		assertChainsOfOperators(true);
+	}
+
+	// chains of "or" and of "and" are in the XPath subset that every processor must support
+	private void assertChainsOfOperators(boolean fullXPath) throws Exception {
+		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
+		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/test26.xsd"));
+		Validator v = s.newValidator();
+		v.setErrorHandler(this);
+		v.validate(new StreamSource(fDataDir+"/type-alternatives/test26_1.xml"));
+		assertEquals(0, failureList.size());
+		v.validate(new StreamSource(fDataDir+"/type-alternatives/test26_2.xml"));
+		int invalidValues = 0;
+		for (int i = 0; i < failureList.size(); i++) {
+			if (((Error) failureList.get(i)).getFailureMessage().startsWith("cvc-datatype-valid.1.2.1:")) {
+				invalidValues++;
+			}
+		}
+		// every X element of the second document selects the integer type
+		assertEquals(7, invalidValues);
 	}
 
 }

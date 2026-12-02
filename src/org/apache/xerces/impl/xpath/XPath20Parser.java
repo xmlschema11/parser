@@ -119,7 +119,7 @@ public class XPath20Parser {
             }
             consumeToken(KEYWORD_OR);
             n2 = AndExpr();
-            return new ConjunctionNode(ConjunctionNode.OR, n1, n2);
+            n1 = new ConjunctionNode(ConjunctionNode.OR, n1, n2);
         }
         return n1;
     }
@@ -139,7 +139,7 @@ public class XPath20Parser {
             
             consumeToken(KEYWORD_AND);
             n2 = BooleanExpr();
-            return new ConjunctionNode(ConjunctionNode.AND, n1, n2);
+            n1 = new ConjunctionNode(ConjunctionNode.AND, n1, n2);
         }
         return n1;
     }

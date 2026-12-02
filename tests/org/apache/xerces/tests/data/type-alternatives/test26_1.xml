@@ -1,0 +1,14 @@
+<Example>
+   <X kind="a">1</X>
+   <X kind="b">2</X>
+   <X kind="c">3</X>
+   <X kind="z">hello</X>
+   <X kind="d" flag="1" size="big">4</X>
+   <X kind="d" flag="1" size="small">hello</X>
+   <X kind="d" flag="0" size="big">hello</X>
+   <X kind="e" flag="1">5</X>
+   <X kind="e" flag="true">6</X>
+   <X kind="e" flag="yes">7</X>
+   <X kind="e" flag="no">hello</X>
+   <X flag="yes">hello</X>
+</Example>
