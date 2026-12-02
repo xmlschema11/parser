@@ -85,7 +85,7 @@ jar xf &ParserName;-tools.&parserversion;.zip</source>
     <td>Web page redirect to docs/html/index.html</td>
    </tr>
    <tr>
-    <td>xpath20-1.3.0.jar</td>
+    <td>xpath20-1.4.0.jar</td>
     <td>Jar file containing the XPath 2.0 Processor</td>
    </tr>
    <tr>
@@ -269,7 +269,7 @@ jar xf &ParserName;-tools.&parserversion;.zip</source>
     <td>License for JUnit 3.8.1</td>
    </tr>
    <tr>
-    <td>xpath20-1.3.0.jar</td>
+    <td>xpath20-1.4.0.jar</td>
     <td>Jar file containing the XPath 2.0 Processor</td>
    </tr>
    <tr>
