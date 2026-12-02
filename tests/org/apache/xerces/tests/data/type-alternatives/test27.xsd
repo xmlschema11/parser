@@ -1,0 +1,37 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:fn="http://www.w3.org/2005/xpath-functions">
+
+   <xs:element name="Example">
+      <xs:complexType>
+         <xs:sequence>
+            <xs:element name="X" maxOccurs="unbounded">
+               <xs:alternative test="not(@kind)" type="integerValue" />
+               <xs:alternative test="@kind = 'c' and fn:not(@flag = '1')" type="integerValue" />
+               <xs:alternative test="not(@kind = 'a' or @kind = 'b' or @kind = 'c')" type="integerValue" />
+               <xs:alternative type="stringValue" />
+            </xs:element>
+         </xs:sequence>
+      </xs:complexType>
+   </xs:element>
+
+   <xs:complexType name="integerValue">
+      <xs:simpleContent>
+         <xs:extension base="xs:integer">
+            <xs:attributeGroup ref="attributes" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+
+   <xs:complexType name="stringValue">
+      <xs:simpleContent>
+         <xs:extension base="xs:string">
+            <xs:attributeGroup ref="attributes" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+
+   <xs:attributeGroup name="attributes">
+      <xs:attribute name="kind" type="xs:string" />
+      <xs:attribute name="flag" type="xs:string" />
+   </xs:attributeGroup>
+
+</xs:schema>

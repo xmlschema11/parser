@@ -157,6 +157,10 @@ public class XPath20Parser {
             
         case NCNAME:
             name = QName();
+            if (name.prefix == null) {
+                // the default function namespace
+                name.uri = "http://www.w3.org/2005/xpath-functions";
+            }
             consumeToken(OPEN_PARAN);
             if ("not".equals(name.localpart) && "http://www.w3.org/2005/xpath-functions".equals(name.uri)) {
                 n1 = OrExpr();

@@ -264,23 +264,32 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		}
 	}
 
+	// chains of "or" and of "and" are in the XPath subset that every processor must support
 	public void testCTA15() throws Exception {
-		assertChainsOfOperators(false);
+		assertIntegerTypeSelected(false, "test26", 7);
 	}
 
 	public void testCTA16() throws Exception {
-		assertChainsOfOperators(true);
+		assertIntegerTypeSelected(true, "test26", 7);
 	}
 
-	// chains of "or" and of "and" are in the XPath subset that every processor must support
-	private void assertChainsOfOperators(boolean fullXPath) throws Exception {
+	// so is the "not" function, also without a prefix
+	public void testCTA17() throws Exception {
+		assertIntegerTypeSelected(false, "test27", 3);
+	}
+
+	public void testCTA18() throws Exception {
+		assertIntegerTypeSelected(true, "test27", 3);
+	}
+
+	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
-		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/test26.xsd"));
+		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));
 		Validator v = s.newValidator();
 		v.setErrorHandler(this);
-		v.validate(new StreamSource(fDataDir+"/type-alternatives/test26_1.xml"));
+		v.validate(new StreamSource(fDataDir+"/type-alternatives/"+test+"_1.xml"));
 		assertEquals(0, failureList.size());
-		v.validate(new StreamSource(fDataDir+"/type-alternatives/test26_2.xml"));
+		v.validate(new StreamSource(fDataDir+"/type-alternatives/"+test+"_2.xml"));
 		int invalidValues = 0;
 		for (int i = 0; i < failureList.size(); i++) {
 			if (((Error) failureList.get(i)).getFailureMessage().startsWith("cvc-datatype-valid.1.2.1:")) {
@@ -288,7 +297,7 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 			}
 		}
 		// every X element of the second document selects the integer type
-		assertEquals(7, invalidValues);
+		assertEquals(elements, invalidValues);
 	}
 
 }
