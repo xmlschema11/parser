@@ -291,6 +291,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test28", 6);
 	}
 
+	// an attribute with an empty value is present
+	public void testCTA21() throws Exception {
+		assertIntegerTypeSelected(false, "test29", 5);
+	}
+
+	public void testCTA22() throws Exception {
+		assertIntegerTypeSelected(true, "test29", 5);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));

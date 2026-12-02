@@ -1,0 +1,38 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+   <xs:element name="Example">
+      <xs:complexType>
+         <xs:sequence>
+            <xs:element name="X" maxOccurs="unbounded">
+               <xs:alternative test="@kind = 'a' and @flag" type="integerValue" />
+               <xs:alternative test="@kind = 'b' and not(@flag)" type="integerValue" />
+               <xs:alternative test="@kind = 'c' and (@flag or @level)" type="integerValue" />
+               <xs:alternative type="stringValue" />
+            </xs:element>
+         </xs:sequence>
+      </xs:complexType>
+   </xs:element>
+
+   <xs:complexType name="integerValue">
+      <xs:simpleContent>
+         <xs:extension base="xs:integer">
+            <xs:attributeGroup ref="attributes" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+
+   <xs:complexType name="stringValue">
+      <xs:simpleContent>
+         <xs:extension base="xs:string">
+            <xs:attributeGroup ref="attributes" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+
+   <xs:attributeGroup name="attributes">
+      <xs:attribute name="kind" type="xs:string" />
+      <xs:attribute name="flag" type="xs:string" />
+      <xs:attribute name="level" type="xs:string" />
+   </xs:attributeGroup>
+
+</xs:schema>

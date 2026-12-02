@@ -186,11 +186,8 @@ class AttrNode extends XPathSyntaxTreeNode {
     }
 
     public boolean evaluate(QName element, XMLAttributes attributes, NamespaceContext nsContext) throws Exception {
-        String attrValue = attributes.getValue(name.uri, name.localpart);
-        if (attrValue == null || attrValue.length() == 0) {
-            return false;
-        }
-        return true;
+        // an attribute that is present is true, even when its value is empty
+        return !isEmpty(attributes);
     }
 
     public Object getValue(XMLAttributes attributes, NamespaceContext nsContext) throws Exception {
