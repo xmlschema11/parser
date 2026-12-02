@@ -18,6 +18,8 @@
 package org.apache.xerces.impl.xpath;
 
 import java.io.StringReader;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 
 import javax.xml.XMLConstants;
 
@@ -425,6 +427,8 @@ class CastNode extends XPathSyntaxTreeNode {
             //attribute cast
             String attrValue = child.getValue(attributes, nsContext).toString();
             obj = type.validate(attrValue, null, null);
+        } else if (child.getType() == TYPE_DOUBLE) {
+            obj = type.validate(castNumber(child.getStringValue()), null, null);
         } else {
             //literal cast (perform using the string value of the literal node)
             obj = type.validate(child.getStringValue(), null, null);
@@ -435,6 +439,49 @@ class CastNode extends XPathSyntaxTreeNode {
            obj = dvFactory.getBuiltInType("double").validate(obj, null, null);
         }
         return obj;
+    }
+
+    // a numeric literal is cast as a number: this gives the text that the casted type has to validate
+    private String castNumber(String literal) throws XPathException {
+        boolean hasExponent = literal.indexOf('e') >= 0 || literal.indexOf('E') >= 0;
+        double number = Double.parseDouble(literal);
+        switch (castedType.getPrimitiveKind()) {
+            case XSSimpleType.PRIMITIVE_FLOAT:
+            case XSSimpleType.PRIMITIVE_DOUBLE:
+                return Double.isInfinite(number) ? "INF" : literal;
+            case XSSimpleType.PRIMITIVE_BOOLEAN:
+                return number == 0 ? "false" : "true";
+            case XSSimpleType.PRIMITIVE_DECIMAL:
+            case XSSimpleType.PRIMITIVE_STRING:
+                break;
+            default:
+                throw new XPathException("A number cannot be cast to " + castedType.getName());
+        }
+        boolean toString = castedType.getPrimitiveKind() == XSSimpleType.PRIMITIVE_STRING;
+        if (hasExponent && Double.isInfinite(number)) {
+            if (toString) {
+                return "INF";
+            }
+            throw new XPathException("An infinite number cannot be cast to " + castedType.getName());
+        }
+        BigDecimal decimal = hasExponent ? BigDecimal.valueOf(number) : new BigDecimal(literal);
+        if (hasExponent && toString && number != 0 && (number < 1e-6 || number >= 1e6)) {
+            // XPath writes these doubles with an exponent, like 1.5E-7
+            BigDecimal stripped = decimal.stripTrailingZeros();
+            String digits = stripped.unscaledValue().toString();
+            return digits.charAt(0) + "." + (digits.length() == 1 ? "0" : digits.substring(1))
+                    + "E" + (digits.length() - 1 - stripped.scale());
+        }
+        BigInteger integer = decimal.toBigInteger();
+        short kind = castedType.getBuiltInKind();
+        if (kind >= XSConstants.INTEGER_DT && kind <= XSConstants.POSITIVEINTEGER_DT) {
+            // casting to an integer drops the fractional part
+            return integer.toString();
+        }
+        if (decimal.compareTo(new BigDecimal(integer)) == 0) {
+            return integer.toString();
+        }
+        return decimal.stripTrailingZeros().toPlainString();
     }
 
     public XSSimpleType getSimpleType() {

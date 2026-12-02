@@ -372,6 +372,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test37", 4);
 	}
 
+	// a numeric literal is cast as a number, not as its text
+	public void testCTA39() throws Exception {
+		assertIntegerTypeSelected(false, "test38", 4);
+	}
+
+	public void testCTA40() throws Exception {
+		assertIntegerTypeSelected(true, "test38", 4);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));
