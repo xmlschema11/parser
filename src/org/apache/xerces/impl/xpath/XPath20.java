@@ -601,7 +601,7 @@ class FunctionNode extends XPathSyntaxTreeNode {
 
 class DataMatcher {
 
-    public static boolean compareActualValues(Object value1, Object value2, int comparator, XSSimpleTypeDecl type) {
+    public static boolean compareActualValues(Object value1, Object value2, int comparator, XSSimpleTypeDecl type) throws XPathException {
 
         // NaN is different from every value, itself included, and it has no order
         if (isNaN(value1) || isNaN(value2)) {
@@ -629,7 +629,7 @@ class DataMatcher {
                     order = ((Boolean) value1).compareTo((Boolean) value2);
                 }
                 else {
-                    return false;
+                    throw new XPathException("Invalid comparison between values without an order");
                 }
                 switch (comparator) {
                    case CompNode.GT: return order > 0;
@@ -638,6 +638,10 @@ class DataMatcher {
                    default: return order <= 0;
                 }
             }
+        }
+
+        if (comparator != CompNode.EQ && comparator != CompNode.NE && hasNoXPathOrder(type)) {
+            throw new XPathException("Invalid comparison between values without an order");
         }
 
         //if the type is ordered then the corresponding TypeValidator should know how to compare the values
@@ -652,6 +656,21 @@ class DataMatcher {
         
         return false;
         
+    }
+
+    // these types have a partial order in XSD, but no order in XPath
+    private static boolean hasNoXPathOrder(XSSimpleTypeDecl type) {
+        switch (type.getBuiltInKind()) {
+            case XSConstants.DURATION_DT:
+            case XSConstants.GYEARMONTH_DT:
+            case XSConstants.GYEAR_DT:
+            case XSConstants.GMONTHDAY_DT:
+            case XSConstants.GDAY_DT:
+            case XSConstants.GMONTH_DT:
+                return true;
+            default:
+                return false;
+        }
     }
 
     private static boolean isNaN(Object value) {

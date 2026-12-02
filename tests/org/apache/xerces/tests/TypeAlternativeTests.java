@@ -417,6 +417,15 @@ public class TypeAlternativeTests extends XercesAbstractTestCase {
 		assertIntegerTypeSelected(true, "test42", 4);
 	}
 
+	// an order comparison of types that have no order in XPath is an error
+	public void testCTA49() throws Exception {
+		assertIntegerTypeSelected(false, "test43", 4);
+	}
+
+	public void testCTA50() throws Exception {
+		assertIntegerTypeSelected(true, "test43", 4);
+	}
+
 	private void assertIntegerTypeSelected(boolean fullXPath, String test, int elements) throws Exception {
 		fSchemaFactory.setFeature(CTA_FULL_XPATH, fullXPath);
 		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/type-alternatives/"+test+".xsd"));
