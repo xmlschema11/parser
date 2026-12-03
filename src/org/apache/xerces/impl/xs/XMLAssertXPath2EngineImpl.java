@@ -694,7 +694,12 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         boolean isValueValid = true;
         
         XSObjectList memberTypes = simpleTypeDefn.getMemberTypes();
-        if (memberTypes != null && memberTypes.getLength() > 0 && !isTypeDerivedFromUnion) {            
+        // the assertion of a member type stands for the assertions of all the member types,
+        // even when the union is restricted
+        XSTypeDefinition assertTypeDefn = assertImpl.getTypeDefinition();
+        boolean isMemberTypeAssert = assertTypeDefn instanceof XSSimpleTypeDefinition &&
+                                     ((XSSimpleTypeDefinition) assertTypeDefn).getVariety() != XSSimpleTypeDefinition.VARIETY_UNION;
+        if (memberTypes != null && memberTypes.getLength() > 0 && (!isTypeDerivedFromUnion || isMemberTypeAssert)) {
             if (isValidationFailedForSTUnion(memberTypes, element, value, augs, false)) { 
                 isValueValid = false;
                 if (assertImpl.getAttrName() == null) {

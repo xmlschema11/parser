@@ -2974,4 +2974,89 @@ public class AssertionTests extends XercesAbstractTestCase {
 		}
 	}
 	
+	// restrictions of unions with assertions on more member types
+	public void testAssert168() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion21_1.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion21.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			assertNull(fErrSysId);
+			assertNull(fFatErrSysId);
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	public void testAssert169() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion21_2.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion21.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			List expectedMsgList = new ArrayList();
+			FailureMesgFragments mesgFragments;
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertions-valid-union-elem");
+			mesgFragments.setMessageFragment("on element 'a'");
+			expectedMsgList.add(mesgFragments);
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertion");
+			mesgFragments.setMessageFragment("for element 'b'");
+			expectedMsgList.add(mesgFragments);
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertions-valid-union-elem");
+			mesgFragments.setMessageFragment("on element 'c'");
+			expectedMsgList.add(mesgFragments);
+			assertTrue(failureList.size() == 9);
+			assertTrue(areErrorMessagesConsistent(expectedMsgList));
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	public void testAssert170() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion21_3.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion21.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			assertNull(fErrSysId);
+			assertNull(fFatErrSysId);
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	public void testAssert171() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion21_4.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion21.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			List expectedMsgList = new ArrayList();
+			FailureMesgFragments mesgFragments;
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertions-valid-union-attr");
+			mesgFragments.setMessageFragment("on attribute 'd/@n'");
+			expectedMsgList.add(mesgFragments);
+			assertTrue(failureList.size() == 3);
+			assertTrue(areErrorMessagesConsistent(expectedMsgList));
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
 }
