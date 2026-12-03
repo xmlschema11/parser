@@ -27,6 +27,7 @@ import org.apache.xerces.impl.dv.XSSimpleType;
 import org.apache.xerces.impl.xs.SchemaSymbols;
 import org.apache.xerces.impl.xs.util.XS11TypeHelper;
 import org.apache.xerces.util.XMLChar;
+import org.apache.xerces.util.XMLSymbols;
 import org.apache.xerces.xni.NamespaceContext;
 import org.apache.xerces.xs.ElementPSVI;
 import org.apache.xerces.xs.XSComplexTypeDefinition;
@@ -133,13 +134,14 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
                 // tokenize the list value by a sequence of white spaces.
                 StringTokenizer listStrTokens = new StringTokenizer(value, " \n\t\r");
                 List xdmItemList = new ArrayList();
+                NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
                 while (listStrTokens.hasMoreTokens()) {
                     String itemValue = listStrTokens.nextToken();
                     if (listOrUnionType.getItemType() != null) {
-                       xdmItemList.add(SchemaTypeValueFactory.newSchemaTypeValue((listOrUnionType.getItemType()).getBuiltInKind(), itemValue));
+                       xdmItemList.add(newXDMValue((listOrUnionType.getItemType()).getBuiltInKind(), itemValue, instanceNamespaceContext));
                     }
                     else {
-                       xdmItemList.add(SchemaTypeValueFactory.newSchemaTypeValue(listOrUnionType.getBuiltInKind(), itemValue));
+                       xdmItemList.add(newXDMValue(listOrUnionType.getBuiltInKind(), itemValue, instanceNamespaceContext));
                     }
                 }
                 xpath2DynamicContext.set_variable(new org.eclipse.wst.xml.xpath2.processor.internal.types.QName("value"), 
@@ -182,7 +184,7 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
      * when the value is for simpleType variety atomic. 
      */
     public void setXDMTypedValueOf$valueForSTVarietyAtomic(String value, short xsdTypecode, DynamicContext xpath2DynamicContext) {
-        AnyType eclipsePathType = SchemaTypeValueFactory.newSchemaTypeValue(xsdTypecode, value);
+        AnyType eclipsePathType = newXDMValue(xsdTypecode, value, getInstanceNamespaceContext());
         xpath2DynamicContext.set_variable(new org.eclipse.wst.xml.xpath2.processor.internal.types.QName("value"), 
                                           (AnyAtomicType) eclipsePathType);
     } // setXDMTypedValueOf$valueForSTVarietyAtomic
@@ -207,7 +209,7 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
                String itemValue = values.nextToken();
                XSSimpleTypeDefinition listItemTypeForUnion = getActualXDMItemTypeForSTVarietyUnion(memberTypes, itemValue, 
                                                                                                    instanceNamespaceContext);
-               xdmItemList.add(SchemaTypeValueFactory.newSchemaTypeValue(listItemTypeForUnion.getBuiltInKind(), itemValue));
+               xdmItemList.add(newXDMValue(listItemTypeForUnion.getBuiltInKind(), itemValue, instanceNamespaceContext));
            }
            xpath2DynamicContext.set_variable(new org.eclipse.wst.xml.xpath2.processor.internal.types.QName("value"), 
                                              XS11TypeHelper.getXPath2ResultSequence(xdmItemList));
@@ -262,22 +264,22 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
             // tokenize the list value by a sequence of white spaces.
             StringTokenizer values = new StringTokenizer(value, " \n\t\r");
             List xdmItemList = new ArrayList();
+            NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
             if (listItemType.getVariety() == XSSimpleTypeDefinition.VARIETY_UNION) {
                // itemType of xs:list has variety 'union'
                final XSObjectList memberTypes = listItemType.getMemberTypes();
-               NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
                while (values.hasMoreTokens()) {
                    String itemValue = values.nextToken();
                    XSSimpleTypeDefinition listItemTypeForUnion = getActualXDMItemTypeForSTVarietyUnion(memberTypes, itemValue, 
                                                                                                        instanceNamespaceContext);
-                   xdmItemList.add(SchemaTypeValueFactory.newSchemaTypeValue(listItemTypeForUnion.getBuiltInKind(), itemValue));
+                   xdmItemList.add(newXDMValue(listItemTypeForUnion.getBuiltInKind(), itemValue, instanceNamespaceContext));
                }                                  
             }
             else {
                // every list item has a same type (the itemType of xs:list)
                while (values.hasMoreTokens()) {
                    String itemValue = values.nextToken();
-                   xdmItemList.add(SchemaTypeValueFactory.newSchemaTypeValue(listItemType.getBuiltInKind(), itemValue)); 
+                   xdmItemList.add(newXDMValue(listItemType.getBuiltInKind(), itemValue, instanceNamespaceContext)); 
                }                                  
             }
 
@@ -363,6 +365,22 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
         return xdmItemType;
         
     } // getActualXDMItemTypeForSTVarietyUnion
+    
+    
+    /*
+     * Create an XDM atomic value from a string value, resolving the prefix of a QName value with the given namespace context
+     * (the XPath engine would resolve it with the namespace context of the assertion).
+     */
+    private AnyType newXDMValue(short xsdTypecode, String value, NamespaceContext namespaceContext) {
+        AnyType xdmValue = SchemaTypeValueFactory.newSchemaTypeValue(xsdTypecode, value);
+        if (xdmValue instanceof org.eclipse.wst.xml.xpath2.processor.internal.types.QName && namespaceContext != null) {
+            org.eclipse.wst.xml.xpath2.processor.internal.types.QName qName = (org.eclipse.wst.xml.xpath2.processor.internal.types.QName) xdmValue;
+            // the namespace contexts compare the prefixes by reference
+            String prefix = qName.prefix() != null ? qName.prefix().intern() : XMLSymbols.EMPTY_STRING;
+            qName.set_namespace(namespaceContext.getURI(prefix));
+        }
+        return xdmValue;
+    } // newXDMValue
     
     
     /*

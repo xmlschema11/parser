@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:p">
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="a" type="ST1"/>
+                <xs:element name="b">
+                    <xs:complexType>
+                        <xs:attribute name="n" type="ST1"/>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="c" type="ST2"/>
+                <xs:element name="d">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="xs:QName">
+                                <xs:assert test="namespace-uri-from-QName($value) eq 'urn:p'"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="e" type="ST3"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="ST1">
+        <xs:restriction base="xs:QName">
+            <xs:assertion test="namespace-uri-from-QName($value) eq 'urn:p'"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="ST2">
+        <xs:restriction>
+            <xs:simpleType>
+                <xs:list itemType="xs:QName"/>
+            </xs:simpleType>
+            <xs:assertion test="every $q in $value satisfies namespace-uri-from-QName($q) eq 'urn:p'"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="ST3">
+        <xs:restriction base="ST1">
+            <xs:enumeration value="p:x"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>
