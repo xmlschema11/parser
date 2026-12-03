@@ -3225,4 +3225,31 @@ public class AssertionTests extends XercesAbstractTestCase {
 		}
 	}
 	
+	// a list of union with a QName member type, with prefixes declared in the instance
+	public void testAssert179() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion24.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion24.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			List expectedMsgList = new ArrayList();
+			FailureMesgFragments mesgFragments;
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-datatype-valid.4.1.4");
+			mesgFragments.setMessageFragment("The value '1 p:bad' of element 'a'");
+			expectedMsgList.add(mesgFragments);
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-datatype-valid.4.1.4");
+			mesgFragments.setMessageFragment("The value 'p:bad 2' of attribute 'n' on element 'b'");
+			expectedMsgList.add(mesgFragments);
+			assertTrue(failureList.size() == 2);
+			assertTrue(areErrorMessagesConsistent(expectedMsgList));
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
 }

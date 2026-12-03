@@ -131,6 +131,17 @@ public class XS11TypeHelper {
      */
     public static boolean isStrValueValidForASimpleType(String value, XSSimpleType simplType, short schemaVersion) {
         
+        return isStrValueValidForASimpleType(value, simplType, schemaVersion, null);
+        
+    } // isStrValueValidForASimpleType
+    
+    
+    /*
+     * Determine if a string value is valid with a given simpleType definition, resolving the prefixes of QName values with
+     * the given namespace context.
+     */
+    public static boolean isStrValueValidForASimpleType(String value, XSSimpleType simplType, short schemaVersion, NamespaceContext namespaceContext) {
+        
         boolean isStrValueValid = true;
         
         try {
@@ -138,6 +149,7 @@ public class XS11TypeHelper {
             ValidatedInfo validatedInfo = new ValidatedInfo();
             ValidationState validationState = new ValidationState();
             validationState.setTypeValidatorHelper(TypeValidatorHelper.getInstance(schemaVersion));
+            validationState.setNamespaceSupport(namespaceContext);
             
             // attempt to validate the "string value" with a simpleType definition
             simplType.validate(value, validationState, validatedInfo);

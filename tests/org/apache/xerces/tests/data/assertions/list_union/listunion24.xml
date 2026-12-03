@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns:p="urn:p">
+    <a>1 p:good</a>
+    <a>1 p:bad</a>
+    <b n="p:good 2"/>
+    <b n="p:bad 2"/>
+</root>

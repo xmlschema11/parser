@@ -39,6 +39,7 @@ import org.apache.xerces.impl.xs.assertion.XSAssertImpl;
 import org.apache.xerces.impl.xs.util.ObjectListImpl;
 import org.apache.xerces.impl.xs.util.XS11TypeHelper;
 import org.apache.xerces.xni.Augmentations;
+import org.apache.xerces.xni.NamespaceContext;
 import org.apache.xerces.xni.QName;
 import org.apache.xerces.xni.XMLAttributes;
 import org.apache.xerces.xni.XMLString;
@@ -501,6 +502,10 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
             }
         }
         
+        // the QName items are resolved with the namespace context of the instance
+        NamespaceContext instanceNamespaceContext = ((XMLSchemaValidator) getProperty(
+                                                     "http://apache.org/xml/properties/assert/validator")).fNamespaceContext;
+        
         // the assertions of the member types are evaluated with their own namespace context
         Object namespaceContext = fAssertParams.get(Constants.XPATH2_NAMESPACE_CONTEXT);
         AbstractXPath2EngineImpl xpathEngine = fAbstrXpathEngineImpl;
@@ -516,7 +521,8 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 List failedAsserts = new ArrayList();
                 for (int idx = 0; idx < memberTypes.getLength() && !isValidationForListItemSuccessful; idx++) {
                     XSSimpleTypeDecl memberType = (XSSimpleTypeDecl) memberTypes.get(idx);
-                    if (XS11TypeHelper.isStrValueValidForASimpleType(listItemStrValue, memberType, Constants.SCHEMA_VERSION_1_1)) {
+                    if (XS11TypeHelper.isStrValueValidForASimpleType(listItemStrValue, memberType, Constants.SCHEMA_VERSION_1_1, 
+                                                                     instanceNamespaceContext)) {
                         isListItemValidForAMemberType = true;
                         Vector assertVector = memberType.getAssertions();
                         int noOfAssertSuccesses = 0;
