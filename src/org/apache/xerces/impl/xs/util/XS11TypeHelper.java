@@ -104,7 +104,8 @@ public class XS11TypeHelper {
      * to entire union schema component. 
      */
     public static boolean isAtomicStrValueValidForSTUnion(XSObjectList memberTypes, String content, 
-                                                          ValidatedInfo validatedInfo, short schemaVersion) {
+                                                          ValidatedInfo validatedInfo, short schemaVersion, 
+                                                          NamespaceContext namespaceContext) {
         
         boolean isValueValid = false;
         
@@ -113,7 +114,7 @@ public class XS11TypeHelper {
         for (int memTypeIdx = 0; memTypeIdx < memberTypes.getLength(); memTypeIdx++) {
             XSSimpleType simpleTypeDv = (XSSimpleType) memberTypes.item(memTypeIdx);
             if (SchemaSymbols.URI_SCHEMAFORSCHEMA.equals(simpleTypeDv.getNamespace()) && 
-                                                         XS11TypeHelper.isStrValueValidForASimpleType(content, simpleTypeDv, schemaVersion)) {
+                                                         XS11TypeHelper.isStrValueValidForASimpleType(content, simpleTypeDv, schemaVersion, namespaceContext)) {
                 isValueValid = true;
                 validatedInfo.memberType = simpleTypeDv; 
                 break;  

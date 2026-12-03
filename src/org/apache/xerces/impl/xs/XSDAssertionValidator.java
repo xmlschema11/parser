@@ -465,7 +465,8 @@ public class XSDAssertionValidator {
             if (attrSimpleType != null && attrSimpleType.getVariety() == XSSimpleTypeDefinition.VARIETY_UNION && 
                 ((XSSimpleType) attrSimpleType.getBaseType()).getVariety() != XSSimpleTypeDefinition.VARIETY_UNION) {
                 if (XS11TypeHelper.isAtomicStrValueValidForSTUnion(attrSimpleType.getMemberTypes(), attrsImpl.getValue(attrIdx), 
-                                                                   attrPsvi.fValue, Constants.SCHEMA_VERSION_1_1)) {
+                                                                   attrPsvi.fValue, Constants.SCHEMA_VERSION_1_1, 
+                                                                   fXmlSchemaValidator.fNamespaceContext)) {
                     isAssertProcessingNeededForSTUnionAttrs.add(Boolean.valueOf(false));  
                 }
                 else {
@@ -486,7 +487,8 @@ public class XSDAssertionValidator {
         if (simpleTypeDv.getVariety() == XSSimpleTypeDefinition.VARIETY_UNION && 
             ((XSSimpleType) simpleTypeDv.getBaseType()).getVariety() != XSSimpleTypeDefinition.VARIETY_UNION) {
             if (XS11TypeHelper.isAtomicStrValueValidForSTUnion(simpleTypeDv.getMemberTypes(), content, 
-                                                               validatedInfo, Constants.SCHEMA_VERSION_1_1)) {
+                                                               validatedInfo, Constants.SCHEMA_VERSION_1_1, 
+                                                               fXmlSchemaValidator.fNamespaceContext)) {
                 fXmlSchemaValidator.setIsAssertProcessingNeededForSTUnionElem(false);
             }
         }

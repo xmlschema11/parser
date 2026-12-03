@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="a" type="ST1"/>
+                <xs:element name="b" type="ST2"/>
+                <xs:element name="c" type="ST4"/>
+                <xs:element name="d">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="ST3">
+                                <xs:assert test="$value instance of xs:QName"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="e" type="ST5"/>
+                <xs:element name="f">
+                    <xs:complexType>
+                        <xs:attribute name="n" type="ST1"/>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="IF">
+        <xs:restriction base="xs:integer">
+            <xs:assertion test="false()"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="ST1">
+        <xs:union memberTypes="xs:QName IF"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="ST2">
+        <xs:union>
+            <xs:simpleType>
+                <xs:restriction base="xs:QName"/>
+            </xs:simpleType>
+            <xs:simpleType>
+                <xs:restriction base="IF"/>
+            </xs:simpleType>
+        </xs:union>
+    </xs:simpleType>
+
+    <xs:simpleType name="ST3">
+        <xs:union memberTypes="xs:QName xs:string"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="ST4">
+        <xs:restriction base="ST3">
+            <xs:assertion test="$value instance of xs:QName"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="ST5">
+        <xs:restriction>
+            <xs:simpleType>
+                <xs:list itemType="ST3"/>
+            </xs:simpleType>
+            <xs:assertion test="every $v in $value satisfies $v instance of xs:QName"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>

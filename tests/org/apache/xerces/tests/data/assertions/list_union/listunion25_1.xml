@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns:p="urn:p">
+    <a>p:x</a>
+    <b>p:x</b>
+    <c>p:x</c>
+    <d>p:x</d>
+    <e>p:x y</e>
+    <f n="p:x"/>
+</root>

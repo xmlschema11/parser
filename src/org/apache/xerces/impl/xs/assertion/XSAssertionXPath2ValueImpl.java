@@ -27,6 +27,7 @@ import org.apache.xerces.impl.dv.XSSimpleType;
 import org.apache.xerces.impl.xs.SchemaSymbols;
 import org.apache.xerces.impl.xs.util.XS11TypeHelper;
 import org.apache.xerces.util.XMLChar;
+import org.apache.xerces.xni.NamespaceContext;
 import org.apache.xerces.xs.ElementPSVI;
 import org.apache.xerces.xs.XSComplexTypeDefinition;
 import org.apache.xerces.xs.XSConstants;
@@ -199,11 +200,13 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
            // itemType of xs:list has variety 'union'
            List xdmItemList = new ArrayList();
            XSObjectList memberTypes = itemType.getMemberTypes();
+           NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
            // tokenize the list value by a sequence of white spaces
            StringTokenizer values = new StringTokenizer(listStrValue, " \n\t\r");
            while (values.hasMoreTokens()) {
                String itemValue = values.nextToken();
-               XSSimpleTypeDefinition listItemTypeForUnion = getActualXDMItemTypeForSTVarietyUnion(memberTypes, itemValue);
+               XSSimpleTypeDefinition listItemTypeForUnion = getActualXDMItemTypeForSTVarietyUnion(memberTypes, itemValue, 
+                                                                                                   instanceNamespaceContext);
                xdmItemList.add(SchemaTypeValueFactory.newSchemaTypeValue(listItemTypeForUnion.getBuiltInKind(), itemValue));
            }
            xpath2DynamicContext.set_variable(new org.eclipse.wst.xml.xpath2.processor.internal.types.QName("value"), 
@@ -224,9 +227,11 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
                                                           DynamicContext xpath2DynamicContext) throws Exception {        
         // check member types of union in order to find that which member type can successfully validate the string value
         // first, and set the type annotation of XPath2 context variable $value with this member type definition.
+        NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
         for (int memTypeIdx = 0; memTypeIdx < memberTypes.getLength(); memTypeIdx++) {
             XSSimpleType simpleTypeDv = (XSSimpleType) memberTypes.item(memTypeIdx);
-            if (XS11TypeHelper.isStrValueValidForASimpleType(value, simpleTypeDv, Constants.SCHEMA_VERSION_1_1)) {
+            if (XS11TypeHelper.isStrValueValidForASimpleType(value, simpleTypeDv, Constants.SCHEMA_VERSION_1_1, 
+                                                             instanceNamespaceContext)) {
               if (simpleTypeDv.getVariety() == XSSimpleTypeDefinition.VARIETY_LIST) {
                   setXDMTypedValueOf$valueForSTVarietyList(fRootNodeOfAssertTree, value, simpleTypeDv, 
                                                            ((XSSimpleTypeDefinition)simpleTypeDv.getBaseType()).getVariety() == XSSimpleTypeDefinition.VARIETY_LIST, 
@@ -260,9 +265,11 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
             if (listItemType.getVariety() == XSSimpleTypeDefinition.VARIETY_UNION) {
                // itemType of xs:list has variety 'union'
                final XSObjectList memberTypes = listItemType.getMemberTypes();
+               NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
                while (values.hasMoreTokens()) {
                    String itemValue = values.nextToken();
-                   XSSimpleTypeDefinition listItemTypeForUnion = getActualXDMItemTypeForSTVarietyUnion(memberTypes, itemValue);
+                   XSSimpleTypeDefinition listItemTypeForUnion = getActualXDMItemTypeForSTVarietyUnion(memberTypes, itemValue, 
+                                                                                                       instanceNamespaceContext);
                    xdmItemList.add(SchemaTypeValueFactory.newSchemaTypeValue(listItemTypeForUnion.getBuiltInKind(), itemValue));
                }                                  
             }
@@ -280,7 +287,8 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
         }
         else if (complexTypeSimplContentType.getVariety() == XSSimpleTypeDefinition.VARIETY_UNION) {
             // simple content type has variety xs:union
-            XSSimpleTypeDefinition simpleContentTypeForUnion = getActualXDMItemTypeForSTVarietyUnion(complexTypeSimplContentType.getMemberTypes(), value);
+            XSSimpleTypeDefinition simpleContentTypeForUnion = getActualXDMItemTypeForSTVarietyUnion(complexTypeSimplContentType.getMemberTypes(), value, 
+                                                                                                     getInstanceNamespaceContext());
             if (simpleContentTypeForUnion.getVariety() == XSSimpleTypeDefinition.VARIETY_LIST) {
                 setXDMTypedValueOf$valueForSTVarietyList(fRootNodeOfAssertTree, value, simpleContentTypeForUnion, 
                                                          ((XSSimpleTypeDefinition)simpleContentTypeForUnion.getBaseType()).getVariety() == XSSimpleTypeDefinition.VARIETY_LIST, 
@@ -334,7 +342,8 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
     /*
      * Find the actual schema type of XDM item instance, if source schema type is simpleType with variety union. 
      */
-    private XSSimpleTypeDefinition getActualXDMItemTypeForSTVarietyUnion(XSObjectList memberTypes, String xdmItemStrValue) {
+    private XSSimpleTypeDefinition getActualXDMItemTypeForSTVarietyUnion(XSObjectList memberTypes, String xdmItemStrValue, 
+                                                                         NamespaceContext instanceNamespaceContext) {
 
         XSSimpleTypeDefinition xdmItemType = null;
         
@@ -343,7 +352,8 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
         final int memberTypesLength = memberTypes.getLength();
         for (int memTypeIdx = 0; memTypeIdx < memberTypesLength; memTypeIdx++) {
            XSSimpleType memSimpleType = (XSSimpleType) memberTypes.item(memTypeIdx);
-           if (XS11TypeHelper.isStrValueValidForASimpleType(xdmItemStrValue, memSimpleType, Constants.SCHEMA_VERSION_1_1)) {
+           if (XS11TypeHelper.isStrValueValidForASimpleType(xdmItemStrValue, memSimpleType, Constants.SCHEMA_VERSION_1_1, 
+                                                            instanceNamespaceContext)) {
               // no more memberTypes need to be checked
               xdmItemType = memSimpleType; 
               break; 
@@ -353,5 +363,13 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
         return xdmItemType;
         
     } // getActualXDMItemTypeForSTVarietyUnion
+    
+    
+    /*
+     * Get the namespace context of the instance document, to resolve the prefixes of QName values.
+     */
+    protected NamespaceContext getInstanceNamespaceContext() {
+        return null;
+    } // getInstanceNamespaceContext
 
 } // class XSAssertionXPath2ValueImpl

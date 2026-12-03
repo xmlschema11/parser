@@ -502,9 +502,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
             }
         }
         
-        // the QName items are resolved with the namespace context of the instance
-        NamespaceContext instanceNamespaceContext = ((XMLSchemaValidator) getProperty(
-                                                     "http://apache.org/xml/properties/assert/validator")).fNamespaceContext;
+        NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
         
         // the assertions of the member types are evaluated with their own namespace context
         Object namespaceContext = fAssertParams.get(Constants.XPATH2_NAMESPACE_CONTEXT);
@@ -889,6 +887,17 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
     
     
     /*
+     * (non-Javadoc)
+     * @see org.apache.xerces.impl.xs.assertion.XSAssertionXPath2ValueImpl#getInstanceNamespaceContext()
+     */
+    protected NamespaceContext getInstanceNamespaceContext() {
+        // not set while validating the facets of a schema
+        XMLSchemaValidator schemaValidator = (XMLSchemaValidator) getProperty("http://apache.org/xml/properties/assert/validator");
+        return schemaValidator != null ? schemaValidator.fNamespaceContext : null;
+    } // getInstanceNamespaceContext
+    
+    
+    /*
      * Determine if an validation episode must fail due to assertions evaluation for "simpleType -> union" member types.
      */
     public boolean isValidationFailedForSTUnion(XSObjectList memberTypes, QName element, String value, Augmentations augs, 
@@ -896,17 +905,18 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         
         boolean isValidationFailedForUnion = true;
         List failedAsserts = new ArrayList();
+        NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
 
         for (int memberTypeIdx = 0; memberTypeIdx < memberTypes.getLength(); memberTypeIdx++) {
             XSSimpleTypeDefinition memType = (XSSimpleTypeDefinition) memberTypes.item(memberTypeIdx);            
             if (!SchemaSymbols.URI_SCHEMAFORSCHEMA.equals(memType.getNamespace()) && !XS11TypeHelper.simpleTypeHasAsserts(memType) 
                                                             && XS11TypeHelper.isStrValueValidForASimpleType(value, (XSSimpleType)memType, 
-                                                                    Constants.SCHEMA_VERSION_1_1)) {
+                                                                    Constants.SCHEMA_VERSION_1_1, instanceNamespaceContext)) {
                isValidationFailedForUnion = false;
                break;
             }
             else if (SchemaSymbols.URI_SCHEMAFORSCHEMA.equals(memType.getNamespace()) && XS11TypeHelper.isStrValueValidForASimpleType(value, 
-                                                                    (XSSimpleType)memType, Constants.SCHEMA_VERSION_1_1)) {
+                                                                    (XSSimpleType)memType, Constants.SCHEMA_VERSION_1_1, instanceNamespaceContext)) {
                isValidationFailedForUnion = false;
                break;
             }

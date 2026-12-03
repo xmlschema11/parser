@@ -3252,4 +3252,53 @@ public class AssertionTests extends XercesAbstractTestCase {
 		}
 	}
 	
+	// unions with a QName member type, with prefixes declared in the instance
+	public void testAssert180() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion25_1.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion25.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			assertNull(fErrSysId);
+			assertNull(fFatErrSysId);
+			assertTrue(failureList.size() == 0);
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	// unions with a QName member type, with prefixes not declared in the instance
+	public void testAssert181() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion25_2.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion25.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			List expectedMsgList = new ArrayList();
+			FailureMesgFragments mesgFragments;
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertion");
+			mesgFragments.setMessageFragment("for element 'c'");
+			expectedMsgList.add(mesgFragments);
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertion");
+			mesgFragments.setMessageFragment("for element 'd'");
+			expectedMsgList.add(mesgFragments);
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertion");
+			mesgFragments.setMessageFragment("for element 'e'");
+			expectedMsgList.add(mesgFragments);
+			assertTrue(failureList.size() == 6);
+			assertTrue(areErrorMessagesConsistent(expectedMsgList));
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
 }
