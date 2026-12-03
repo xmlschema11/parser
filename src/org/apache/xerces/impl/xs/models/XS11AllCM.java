@@ -323,9 +323,8 @@ public class XS11AllCM implements XSCMValidator, XS11CMRestriction.XS11CM {
 
         // handle element declarations
         for (int i = 1; i < fNumElements; i++) {
-            // we only try to look for a matching decl if we have not seen
-            // this element yet or we have seen it less times than its maxOccurs.
-            if (state[i] == STATE_START || state[i] < fMaxOccurs[i]) {
+            // same check as oneTransition: an unbounded maxOccurs is negative
+            if (state[i] != fMaxOccurs[i]) {
                 ret.addElement(fElements[i]);
             }
         }
@@ -333,7 +332,7 @@ public class XS11AllCM implements XSCMValidator, XS11CMRestriction.XS11CM {
         // only add wildcards if no element can be matched
         if (ret.size() == 0) {
             for (int i = fNumElements; i < fNumTotal; i++) {
-                if (state[i] == STATE_START || state[i] < fMaxOccurs[i]) {
+                if (state[i] != fMaxOccurs[i]) {
                     ret.addElement(fWildcards[i]);
                 }
             }
