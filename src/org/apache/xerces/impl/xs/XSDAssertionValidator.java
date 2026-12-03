@@ -287,6 +287,13 @@ public class XSDAssertionValidator {
                     complexTypeAsserts.addXSObject((XSAssert) baseItemTypeAsserts.get(assertIdx)); 
                 }
             }
+            if (simpleContentType.getVariety() == XSSimpleTypeDefinition.VARIETY_UNION) {
+                // as in getAssertsFromSimpleType: the assertions of the member types are evaluated together
+                XSAssertImpl assertImpl = getFirstAssertFromUnionMemberTypes(simpleContentType.getMemberTypes());
+                if (assertImpl != null) {
+                    complexTypeAsserts.addXSObject(assertImpl);
+                }
+            }
         }
         
         // find assertions from attributes of a complex type, and add them to the parent assertions list

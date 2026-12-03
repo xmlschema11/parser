@@ -2933,4 +2933,45 @@ public class AssertionTests extends XercesAbstractTestCase {
 		}
 	}
 	
+	// unions with assertions on member types, as the content of complex types
+	public void testAssert166() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion20_1.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion20.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			assertNull(fErrSysId);
+			assertNull(fFatErrSysId);
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	public void testAssert167() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion20_2.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion20.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			List expectedMsgList = new ArrayList();
+			String[] elements = {"a", "b", "c"};
+			for (int i = 0; i < elements.length; i++) {
+				FailureMesgFragments mesgFragments = new FailureMesgFragments();
+				mesgFragments.setMessageFragment("cvc-complex-type.2.2");
+				mesgFragments.setMessageFragment("Element '" + elements[i] + "'");
+				expectedMsgList.add(mesgFragments);
+			}
+			assertTrue(failureList.size() == 9);
+			assertTrue(areErrorMessagesConsistent(expectedMsgList));
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
 }

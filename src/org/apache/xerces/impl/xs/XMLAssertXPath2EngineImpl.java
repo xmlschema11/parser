@@ -578,6 +578,9 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 if (isAssertEvaluationFromSchema) {
                    isAssertSucceeded = Boolean.FALSE;  
                 }
+                else if (((ElementPSVI) augs.getItem(Constants.ELEMENT_PSVI)).getTypeDefinition().getTypeCategory() == XSTypeDefinition.COMPLEX_TYPE) {
+                   fXmlSchemaValidator.reportSchemaError("cvc-complex-type.2.2", new Object[] {element.rawname});
+                }
                 else {
                    fXmlSchemaValidator.reportSchemaError("cvc-type.3.1.3", new Object[] {element.rawname, value});
                 }
@@ -765,6 +768,11 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 if (XS11TypeHelper.isComplexTypeDerivedFromSTList(complexTypeDef, XSConstants.DERIVATION_EXTENSION)) {
                     // reassign value to simple type instance
                     simpleTypeDefn = (XSSimpleTypeDefinition)complexTypeDef.getBaseType(); 
+                }
+                else if (simpleTypeDefn.getVariety() != XSSimpleTypeDefinition.VARIETY_UNION &&
+                         complexTypeDef.getSimpleType().getVariety() == XSSimpleTypeDefinition.VARIETY_UNION) {
+                    // the assertion of a union member type stands for all the member types
+                    simpleTypeDefn = complexTypeDef.getSimpleType();
                 }
                 boolean isTypeDerivedFromList = isTypeDerivedFromSTList(simpleTypeDefn);
                 boolean isTypeDerivedFromUnion = isTypeDerivedFromSTUnion(simpleTypeDefn);
