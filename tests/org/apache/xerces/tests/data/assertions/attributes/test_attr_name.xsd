@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:simpleContent>
+                <xs:extension base="short">
+                    <xs:attribute name="a" type="short"/>
+                </xs:extension>
+            </xs:simpleContent>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="short">
+        <xs:restriction base="xs:string">
+            <xs:assertion test="string-length($value) lt 3"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>

@@ -1066,7 +1066,8 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
            }
            else {
                // errors for xs:assertion facet
-               fXmlSchemaValidator.reportSchemaError("cvc-assertions-valid", new Object[] {value, assertImpl.getTest().getXPathStr(), exceptionMesg});
+               // the attribute name isn't in the message: it tells the error reporters where the value is
+               fXmlSchemaValidator.reportSchemaError("cvc-assertions-valid", new Object[] {value, assertImpl.getTest().getXPathStr(), exceptionMesg, assertImpl.getAttrName()});
                fXmlSchemaValidator.reportSchemaError(key, new Object[] {elemNameAnnotation, assertImpl.getTest().getXPathStr(), typeNameStr, mesgSuffix});  
            }
         }

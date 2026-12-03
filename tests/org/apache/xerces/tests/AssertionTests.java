@@ -18,12 +18,20 @@
 package org.apache.xerces.tests;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.Schema;
 import javax.xml.validation.Validator;
 
+import org.apache.xerces.impl.XMLErrorReporter;
+import org.apache.xerces.jaxp.SAXParserFactoryImpl;
+import org.apache.xerces.xni.XMLLocator;
+import org.apache.xerces.xni.XNIException;
+import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.DefaultHandler;
 
 /**
@@ -3458,6 +3466,30 @@ public class AssertionTests extends XercesAbstractTestCase {
 		   ex.printStackTrace();
 		   assertTrue(false);
 		}
+	}
+	
+	// cvc-assertions-valid tells the name of the attribute with an argument that isn't in its message
+	public void testAssert188() throws Exception {
+		String xmlfile = fDataDir+"/assertions/attributes/test_attr_name.xml";
+		String schemapath = fDataDir+"/assertions/attributes/test_attr_name.xsd";
+		final Map attrNames = new HashMap();
+		SAXParserFactory factory = new SAXParserFactoryImpl();
+		factory.setNamespaceAware(true);
+		factory.setSchema(fSchemaFactory.newSchema(new StreamSource(schemapath)));
+		XMLReader reader = factory.newSAXParser().getXMLReader();
+		reader.setProperty("http://apache.org/xml/properties/internal/error-reporter", new XMLErrorReporter() {
+			public String reportError(XMLLocator location, String domain, String key, Object[] arguments, short severity, Exception exception) throws XNIException {
+				if ("cvc-assertions-valid".equals(key)) {
+					attrNames.put(arguments[0], arguments[3]);
+				}
+				return null;
+			}
+		});
+		reader.parse(xmlfile);
+		assertEquals(2, attrNames.size());
+		assertEquals("a", attrNames.get("attribute"));
+		assertTrue(attrNames.containsKey("element"));
+		assertNull(attrNames.get("element"));
 	}
 	
 }
