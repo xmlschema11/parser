@@ -3059,4 +3059,48 @@ public class AssertionTests extends XercesAbstractTestCase {
 		}
 	}
 	
+	// lists of unions with assertions on member types, as the content of complex types
+	public void testAssert172() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion22_1.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion22.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			assertNull(fErrSysId);
+			assertNull(fFatErrSysId);
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	public void testAssert173() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion22_2.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion22.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			List expectedMsgList = new ArrayList();
+			FailureMesgFragments mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-datatype-valid.4.1.4");
+			mesgFragments.setMessageFragment("of element 'a'");
+			mesgFragments.setMessageFragment("Value '20'");
+			expectedMsgList.add(mesgFragments);
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-datatype-valid.4.1.4");
+			mesgFragments.setMessageFragment("of element 'b'");
+			mesgFragments.setMessageFragment("Value '30'");
+			expectedMsgList.add(mesgFragments);
+			assertTrue(failureList.size() == 2);
+			assertTrue(areErrorMessagesConsistent(expectedMsgList));
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
 }

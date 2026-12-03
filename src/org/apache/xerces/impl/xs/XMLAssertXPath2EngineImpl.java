@@ -510,8 +510,10 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
               }
               
               if (!isValidationForListItemSuccessful) {
-                  XSSimpleTypeDefinition simpleTypeDefn = (XSSimpleTypeDefinition)((ElementPSVI) 
-                                                                                     augs.getItem(Constants.ELEMENT_PSVI)).getTypeDefinition(); 
+                  XSTypeDefinition typeDefn = ((ElementPSVI) augs.getItem(Constants.ELEMENT_PSVI)).getTypeDefinition();
+                  XSSimpleTypeDefinition simpleTypeDefn = typeDefn instanceof XSComplexTypeDefinition
+                                                          ? ((XSComplexTypeDefinition) typeDefn).getSimpleType()
+                                                          : (XSSimpleTypeDefinition) typeDefn;
                   fXmlSchemaValidator.reportSchemaError("cvc-datatype-valid.4.1.4", new Object[] {value, element.rawname, 
                                                                                           listItemStrValue, XS11TypeHelper.getSchemaTypeName(
                                                                                           (XSTypeDefinition) simpleTypeDefn.getItemType())}); 

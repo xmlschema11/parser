@@ -109,8 +109,15 @@ public class XSDAssertionValidator {
         int noOfUnionAtomicTypes = 0;
         if (assertionList == null) {
             XSTypeDefinition typeDefn = fXmlSchemaValidator.fCurrentPSVI.getTypeDefinition();
+            XSSimpleTypeDefinition xsSimpleTypeDefn = null;
             if (typeDefn != null && typeDefn.getTypeCategory() == XSTypeDefinition.SIMPLE_TYPE) {
-               XSSimpleTypeDefinition xsSimpleTypeDefn = (XSSimpleTypeDefinition)typeDefn;
+               xsSimpleTypeDefn = (XSSimpleTypeDefinition)typeDefn;
+            }
+            else if (typeDefn != null) {
+               // null unless the complex type has simple content
+               xsSimpleTypeDefn = ((XSComplexTypeDefinition)typeDefn).getSimpleType();
+            }
+            if (xsSimpleTypeDefn != null) {
                if (xsSimpleTypeDefn.getVariety() == XSSimpleTypeDefinition.VARIETY_LIST) {
                    XSSimpleTypeDefinition xsItemTypeDefn = xsSimpleTypeDefn.getItemType();
                    if (xsItemTypeDefn.getVariety() == XSSimpleTypeDefinition.VARIETY_UNION) {
