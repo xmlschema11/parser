@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <a>1 true 20</a>
+    <b>30 2</b>
+    <c n="1 40"/>
+    <d n="50 2"/>
+</root>

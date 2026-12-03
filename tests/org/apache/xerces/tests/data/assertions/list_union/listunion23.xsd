@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="a" type="ST2"/>
+                <xs:element name="b">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="ST2"/>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="c">
+                    <xs:complexType>
+                        <xs:attribute name="n" type="ST1"/>
+                        <xs:assert test="true()"/>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="d">
+                    <xs:complexType>
+                        <xs:attribute name="n" type="ST2"/>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="e">
+        <xs:complexType>
+            <xs:attribute name="n">
+                <xs:simpleType>
+                    <xs:list>
+                        <xs:simpleType>
+                            <xs:union memberTypes="xs:integer xs:boolean"/>
+                        </xs:simpleType>
+                    </xs:list>
+                </xs:simpleType>
+            </xs:attribute>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="ST1">
+        <xs:list>
+            <xs:simpleType>
+                <xs:union>
+                    <xs:simpleType>
+                        <xs:restriction base="xs:integer">
+                            <xs:assertion test="$value lt 10"/>
+                        </xs:restriction>
+                    </xs:simpleType>
+                    <xs:simpleType>
+                        <xs:restriction base="xs:boolean"/>
+                    </xs:simpleType>
+                </xs:union>
+            </xs:simpleType>
+        </xs:list>
+    </xs:simpleType>
+
+    <xs:simpleType name="ST2">
+        <xs:restriction base="ST1">
+            <xs:assertion test="count($value) lt 5"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>

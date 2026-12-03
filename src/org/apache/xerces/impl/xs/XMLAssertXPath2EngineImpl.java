@@ -201,84 +201,9 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 evaluateAssertsFromAttributes(element, attributes);
             }
         }
-        else {
-            // handling, assertions on attribute simpleType definition, with variety list whose itemType is union
-            for (int attrIdx = 0; attrIdx < attributes.getLength(); attrIdx++) {
-                QName attrQname = new QName();
-                attributes.getName(attrIdx, attrQname);            
-                String attrValue = attributes.getValue(attrIdx);
-                Augmentations attrAugs = attributes.getAugmentations(attrIdx);
-                AttributePSVImpl attrPsvi = (AttributePSVImpl)attrAugs.getItem(Constants.ATTRIBUTE_PSVI);
-                if (attrPsvi != null) {
-                    XSSimpleTypeDefinition attrSimpleType = (XSSimpleTypeDefinition) attrPsvi.getTypeDefinition();
-                    if (attrSimpleType != null) {                                           
-                       if (attrSimpleType.getVariety() == XSSimpleTypeDefinition.VARIETY_LIST) {
-                          XSSimpleTypeDefinition xsItemTypeDefn = attrSimpleType.getItemType();
-                          if (xsItemTypeDefn.getVariety() == XSSimpleTypeDefinition.VARIETY_UNION) {
-                             XSObjectList memberTypes = xsItemTypeDefn.getMemberTypes();
-                             int unionTypeNoOfMembers = memberTypes.getLength(); 
-                             int noOfUnionAtomicTypes = 0;
-                             List memberTypeList = new Vector();
-                             for (int idx = 0; idx < memberTypes.getLength(); idx++) {                           
-                                XSSimpleTypeDefinition memberType = (XSSimpleTypeDefinition)memberTypes.get(idx);
-                                if (memberType.getVariety() == XSSimpleTypeDefinition.VARIETY_ATOMIC) {
-                                   noOfUnionAtomicTypes++;
-                                   XSSimpleTypeDecl xsSimpleTypeDecl = (XSSimpleTypeDecl)memberType;
-                                   memberTypeList.add(xsSimpleTypeDecl);
-                                }
-                             }
-                             if (unionTypeNoOfMembers == noOfUnionAtomicTypes) {
-                                 // tokenize the list value by a sequence of white spaces
-                                 StringTokenizer listStrTokens = new StringTokenizer(attrValue, " \n\t\r");
-                                 while (listStrTokens.hasMoreTokens()) {
-                                    String listItemStrValue = listStrTokens.nextToken();
-                                    // iterate over all the member types of union
-                                    boolean isValidationForListItemSuccessful = false;
-                                    for (int idx = 0; idx < memberTypeList.size(); idx++) {
-                                        XSSimpleTypeDecl xsSimpleTypeDecl = (XSSimpleTypeDecl)memberTypeList.get(idx);                  
-                                        if (XS11TypeHelper.isStrValueValidForASimpleType(listItemStrValue, xsSimpleTypeDecl, Constants.SCHEMA_VERSION_1_1)) {
-                                            Vector assertVector = xsSimpleTypeDecl.getAssertions();
-                                            if (assertVector != null) {
-                                               int noOfAsserts = assertVector.size();
-                                               int noOfAssertSuccesses = 0;
-                                               for (int idx1 = 0; idx1 < assertVector.size(); idx1++) {
-                                                   fAssertParams.put(Constants.XPATH2_NAMESPACE_CONTEXT, ((XSAssertImpl)assertVector.get(idx1)).getXPath2NamespaceContext());
-                                                   initXPathProcessor();
-                                                   setXDMTypedValueOf$valueForSTVarietyAtomic(listItemStrValue, getXercesXSDTypeCodeFor$value((XSTypeDefinition)xsSimpleTypeDecl), 
-                                                                                                                                 fXpath2DynamicContext);                                               
-                                                   AssertionError assertError = evaluateOneAssertion(element, (XSAssertImpl)assertVector.get(idx1), listItemStrValue, false, true);
-                                                   if (assertError == null) {
-                                                      noOfAssertSuccesses++;
-                                                   }
-                                               }
-                                               if (noOfAsserts == noOfAssertSuccesses) {
-                                                  isValidationForListItemSuccessful = true;
-                                                  break;
-                                               }
-                                            }
-                                            else {
-                                               isValidationForListItemSuccessful = true;  
-                                            }
-                                        }
-                                        
-                                        if (isValidationForListItemSuccessful) {                      
-                                           break;
-                                        }
-                                    }
-                                    
-                                    if (!isValidationForListItemSuccessful) {                                     
-                                        fXmlSchemaValidator.reportSchemaError("cvc-datatype-valid_attr.4.1.4", new Object[] {attrValue, element.rawname, attrQname.rawname, 
-                                                                                                                             listItemStrValue, XS11TypeHelper.getSchemaTypeName(
-                                                                                                                             (XSTypeDefinition) attrSimpleType.getItemType())}); 
-                                    }
-                                 } 
-                             }
-                          }
-                       }                                        
-                    }
-                }
-            }
-        }
+        
+        // even when the element or its attributes have other assertions
+        evaluateAssertsFromUnionItemTypeOfSTListAttrs(element, attributes);
         
     } // startElement
     
@@ -471,53 +396,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
 
         if (assertions.get(0) instanceof XSSimpleTypeDecl) {
            // handling, assertions on, simpleType with variety list whose itemType is union
-
-           // tokenize the list value by a sequence of white spaces
-           StringTokenizer listStrTokens = new StringTokenizer(value, " \n\t\r");
-           while (listStrTokens.hasMoreTokens()) {
-              String listItemStrValue = listStrTokens.nextToken();
-              // iterate over all the member types of union
-              boolean isValidationForListItemSuccessful = false;
-              for (int idx = 0; idx < assertions.size(); idx++) {
-                  XSSimpleTypeDecl xsSimpleTypeDecl = (XSSimpleTypeDecl)assertions.get(idx);                  
-                  if (XS11TypeHelper.isStrValueValidForASimpleType(listItemStrValue, xsSimpleTypeDecl, Constants.SCHEMA_VERSION_1_1)) {
-                      Vector assertVector = xsSimpleTypeDecl.getAssertions();
-                      if (assertVector != null) {
-                         int noOfAsserts = assertVector.size();
-                         int noOfAssertSuccesses = 0;
-                         for (int idx1 = 0; idx1 < assertVector.size(); idx1++) {
-                             setXDMTypedValueOf$valueForSTVarietyAtomic(listItemStrValue, getXercesXSDTypeCodeFor$value((XSTypeDefinition)xsSimpleTypeDecl), 
-                                                                                                           fXpath2DynamicContext);
-                             AssertionError assertError = evaluateOneAssertion(element, (XSAssertImpl)assertVector.get(idx1), listItemStrValue, false, true);
-                             if (assertError == null) {
-                                noOfAssertSuccesses++;
-                             }
-                         }
-                         if (noOfAsserts == noOfAssertSuccesses) {
-                            isValidationForListItemSuccessful = true;
-                            break;
-                         }
-                      }
-                      else {
-                         isValidationForListItemSuccessful = true;  
-                      }
-                  }
-                  
-                  if (isValidationForListItemSuccessful) {                      
-                     break;
-                  }
-              }
-              
-              if (!isValidationForListItemSuccessful) {
-                  XSTypeDefinition typeDefn = ((ElementPSVI) augs.getItem(Constants.ELEMENT_PSVI)).getTypeDefinition();
-                  XSSimpleTypeDefinition simpleTypeDefn = typeDefn instanceof XSComplexTypeDefinition
-                                                          ? ((XSComplexTypeDefinition) typeDefn).getSimpleType()
-                                                          : (XSSimpleTypeDefinition) typeDefn;
-                  fXmlSchemaValidator.reportSchemaError("cvc-datatype-valid.4.1.4", new Object[] {value, element.rawname, 
-                                                                                          listItemStrValue, XS11TypeHelper.getSchemaTypeName(
-                                                                                          (XSTypeDefinition) simpleTypeDefn.getItemType())}); 
-              }
-           }
+           evaluateAssertsFromUnionItemTypeOfSTListElem(element, value, augs);
         }
         else {
             XSSimpleTypeDefinition simpleTypeDefn = (XSSimpleTypeDefinition) ((ElementPSVI) augs.getItem(Constants.ELEMENT_PSVI)).getTypeDefinition();
@@ -538,9 +417,124 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
             if (isTypeDerivedFromList && simpleTypeDefn.getItemType() != null) {
                 evaluateAssertsFromItemTypeOfSTList(element, simpleTypeDefn.getItemType(), value, false); 
             }
+            
+            // even when the type has other assertions
+            evaluateAssertsFromUnionItemTypeOfSTListElem(element, value, augs);
         }
         
     } // evaluateAssertionsFromSimpleType
+    
+    
+    /*
+     * Evaluate assertions on an element whose simpleType, or simple content, has variety list whose itemType is union.
+     */
+    private void evaluateAssertsFromUnionItemTypeOfSTListElem(QName element, String value, Augmentations augs) throws Exception {
+        
+        XSTypeDefinition typeDefn = ((ElementPSVI) augs.getItem(Constants.ELEMENT_PSVI)).getTypeDefinition();
+        XSSimpleTypeDefinition simpleTypeDefn = typeDefn instanceof XSComplexTypeDefinition
+                                                ? ((XSComplexTypeDefinition) typeDefn).getSimpleType()
+                                                : (XSSimpleTypeDefinition) typeDefn;
+        if (simpleTypeDefn != null && value != null) {
+            List invalidItems = getInvalidItemsOfSTListOfUnion(element, simpleTypeDefn, value);
+            for (int idx = 0; idx < invalidItems.size(); idx++) {
+                fXmlSchemaValidator.reportSchemaError("cvc-datatype-valid.4.1.4", new Object[] {value, element.rawname, 
+                                                      invalidItems.get(idx), XS11TypeHelper.getSchemaTypeName(
+                                                      (XSTypeDefinition) simpleTypeDefn.getItemType())});
+            }
+        }
+        
+    } // evaluateAssertsFromUnionItemTypeOfSTListElem
+    
+    
+    /*
+     * Evaluate assertions on attributes whose simpleType has variety list whose itemType is union.
+     */
+    private void evaluateAssertsFromUnionItemTypeOfSTListAttrs(QName element, XMLAttributes attributes) throws Exception {
+        
+        for (int attrIdx = 0; attrIdx < attributes.getLength(); attrIdx++) {
+            AttributePSVImpl attrPsvi = (AttributePSVImpl)attributes.getAugmentations(attrIdx).getItem(Constants.ATTRIBUTE_PSVI);
+            if (attrPsvi != null && attrPsvi.getTypeDefinition() != null) {
+                XSSimpleTypeDefinition attrSimpleType = (XSSimpleTypeDefinition) attrPsvi.getTypeDefinition();
+                String attrValue = attributes.getValue(attrIdx);
+                List invalidItems = getInvalidItemsOfSTListOfUnion(element, attrSimpleType, attrValue);
+                for (int idx = 0; idx < invalidItems.size(); idx++) {
+                    fXmlSchemaValidator.reportSchemaError("cvc-datatype-valid_attr.4.1.4", new Object[] {attrValue, element.rawname, 
+                                                          attributes.getQName(attrIdx), invalidItems.get(idx), 
+                                                          XS11TypeHelper.getSchemaTypeName((XSTypeDefinition) attrSimpleType.getItemType())});
+                }
+            }
+        }
+        
+    } // evaluateAssertsFromUnionItemTypeOfSTListAttrs
+    
+    
+    /*
+     * Find the items of a value of a simpleType with variety list, whose itemType is a union with atomic member types,
+     * that are valid for some member types but don't satisfy their assertions (the other items are reported by the
+     * validation of the list).
+     */
+    private List getInvalidItemsOfSTListOfUnion(QName element, XSSimpleTypeDefinition simpleTypeDefn, String value) throws Exception {
+        
+        List invalidItems = new ArrayList();
+        
+        XSSimpleTypeDefinition itemType = simpleTypeDefn.getItemType();
+        if (simpleTypeDefn.getVariety() != XSSimpleTypeDefinition.VARIETY_LIST || itemType == null || 
+            itemType.getVariety() != XSSimpleTypeDefinition.VARIETY_UNION) {
+            return invalidItems;
+        }
+        XSObjectList memberTypes = itemType.getMemberTypes();
+        for (int idx = 0; idx < memberTypes.getLength(); idx++) {
+            // only supporting, when all the union member types are with variety atomic
+            if (((XSSimpleTypeDefinition) memberTypes.get(idx)).getVariety() != XSSimpleTypeDefinition.VARIETY_ATOMIC) {
+                return invalidItems;
+            }
+        }
+        
+        // the assertions of the member types are evaluated with their own namespace context
+        Object namespaceContext = fAssertParams.get(Constants.XPATH2_NAMESPACE_CONTEXT);
+        AbstractXPath2EngineImpl xpathEngine = fAbstrXpathEngineImpl;
+        DynamicContext dynamicContext = fXpath2DynamicContext;
+        try {
+            // tokenize the list value by a sequence of white spaces
+            StringTokenizer listStrTokens = new StringTokenizer(value, " \n\t\r");
+            while (listStrTokens.hasMoreTokens()) {
+                String listItemStrValue = listStrTokens.nextToken();
+                // iterate over all the member types of union
+                boolean isListItemValidForAMemberType = false;
+                boolean isValidationForListItemSuccessful = false;
+                for (int idx = 0; idx < memberTypes.getLength() && !isValidationForListItemSuccessful; idx++) {
+                    XSSimpleTypeDecl memberType = (XSSimpleTypeDecl) memberTypes.get(idx);
+                    if (XS11TypeHelper.isStrValueValidForASimpleType(listItemStrValue, memberType, Constants.SCHEMA_VERSION_1_1)) {
+                        isListItemValidForAMemberType = true;
+                        Vector assertVector = memberType.getAssertions();
+                        int noOfAssertSuccesses = 0;
+                        for (int idx1 = 0; assertVector != null && idx1 < assertVector.size(); idx1++) {
+                            XSAssertImpl assertImpl = (XSAssertImpl) assertVector.get(idx1);
+                            fAssertParams.put(Constants.XPATH2_NAMESPACE_CONTEXT, assertImpl.getXPath2NamespaceContext());
+                            initXPathProcessor();
+                            setXDMTypedValueOf$valueForSTVarietyAtomic(listItemStrValue, getXercesXSDTypeCodeFor$value((XSTypeDefinition) memberType), 
+                                                                       fXpath2DynamicContext);
+                            if (evaluateOneAssertion(element, assertImpl, listItemStrValue, false, true) == null) {
+                                noOfAssertSuccesses++;
+                            }
+                        }
+                        isValidationForListItemSuccessful = assertVector == null || noOfAssertSuccesses == assertVector.size();
+                    }
+                }
+                if (isListItemValidForAMemberType && !isValidationForListItemSuccessful) {
+                    invalidItems.add(listItemStrValue);
+                }
+            }
+        }
+        finally {
+            fAssertParams.put(Constants.XPATH2_NAMESPACE_CONTEXT, namespaceContext);
+            fAbstrXpathEngineImpl = xpathEngine;
+            fXpath2DynamicContext = dynamicContext;
+        }
+        
+        return invalidItems;
+        
+    } // getInvalidItemsOfSTListOfUnion
     
     
     /*
@@ -794,6 +788,9 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 }
             }            
         }       
+        
+        // the simple content may have variety list whose itemType is union
+        evaluateAssertsFromUnionItemTypeOfSTListElem(element, value, augs);
         
     } // evaluateAssertionsFromComplexType
     
