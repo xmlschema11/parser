@@ -107,6 +107,9 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
     // failed assertions for an "element information item"
     private XSAssert[] fFailedAssertions = null;
     
+    // false while evaluating the assertions of attributes
+    private boolean fIsFailedAssertionRecorded = true;
+    
     // state to save the <assert> root type information, of the current assertion evaluation 
     private XSTypeDefinition fAssertRootTypeDef = null;
     
@@ -195,15 +198,23 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 initXPathProcessor();
             }
     
-            // evaluate assertions from attributes. evaluation of assertions on attributes in startElement call, 
-            // helps us setting the PSVI results for attributes appropriately.
-            if (((Boolean)augs.getItem(XSAssertConstants.isAttrHaveAsserts)).booleanValue()) {
-                evaluateAssertsFromAttributes(element, attributes);
-            }
         }
         
-        // even when the element or its attributes have other assertions
-        evaluateAssertsFromUnionItemTypeOfSTListAttrs(element, attributes);
+        // the assertions of the attributes aren't failed assertions of the element
+        fIsFailedAssertionRecorded = false;
+        try {
+            // evaluate assertions from attributes. evaluation of assertions on attributes in startElement call, 
+            // helps us setting the PSVI results for attributes appropriately.
+            if (augs != null && ((Boolean)augs.getItem(XSAssertConstants.isAttrHaveAsserts)).booleanValue()) {
+                evaluateAssertsFromAttributes(element, attributes);
+            }
+            
+            // even when the element or its attributes have other assertions
+            evaluateAssertsFromUnionItemTypeOfSTListAttrs(element, attributes);
+        }
+        finally {
+            fIsFailedAssertionRecorded = true;
+        }
         
     } // startElement
     
@@ -502,6 +513,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 // iterate over all the member types of union
                 boolean isListItemValidForAMemberType = false;
                 boolean isValidationForListItemSuccessful = false;
+                List failedAsserts = new ArrayList();
                 for (int idx = 0; idx < memberTypes.getLength() && !isValidationForListItemSuccessful; idx++) {
                     XSSimpleTypeDecl memberType = (XSSimpleTypeDecl) memberTypes.get(idx);
                     if (XS11TypeHelper.isStrValueValidForASimpleType(listItemStrValue, memberType, Constants.SCHEMA_VERSION_1_1)) {
@@ -514,8 +526,11 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                             initXPathProcessor();
                             setXDMTypedValueOf$valueForSTVarietyAtomic(listItemStrValue, getXercesXSDTypeCodeFor$value((XSTypeDefinition) memberType), 
                                                                        fXpath2DynamicContext);
-                            if (evaluateOneAssertion(element, assertImpl, listItemStrValue, false, true) == null) {
+                            if (evaluateOneAssertion(element, assertImpl, listItemStrValue, false, true, false) == null) {
                                 noOfAssertSuccesses++;
+                            }
+                            else {
+                                failedAsserts.add(assertImpl);
                             }
                         }
                         isValidationForListItemSuccessful = assertVector == null || noOfAssertSuccesses == assertVector.size();
@@ -523,6 +538,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 }
                 if (isListItemValidForAMemberType && !isValidationForListItemSuccessful) {
                     invalidItems.add(listItemStrValue);
+                    addFailedAssertions(failedAsserts);
                 }
             }
         }
@@ -799,6 +815,16 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
      * Method to evaluate an assertion. Returns the evaluation error details in an AssertionError object.
      */
     public AssertionError evaluateOneAssertion(QName element, XSAssertImpl assertImpl, String value, boolean xPathContextExists, boolean isList) {
+        return evaluateOneAssertion(element, assertImpl, value, xPathContextExists, isList, true);
+    }
+    
+    
+    /*
+     * Method to evaluate an assertion, without adding it to the failed assertions when isFailureRecorded is false (for
+     * example, when looking for the member type of a union that accepts a value).
+     */
+    private AssertionError evaluateOneAssertion(QName element, XSAssertImpl assertImpl, String value, boolean xPathContextExists, boolean isList,
+                                                boolean isFailureRecorded) {
         
         AssertionError assertionError = null;
         
@@ -825,7 +851,23 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         
         // if an assertion failed, add reference of that assertion to the failed assertions list.
         // NOTE: [failed assertions] property need to be set only for "element information items" and not for attributes.
-        if (assertionError != null && assertImpl.getAttrName() == null) {
+        if (assertionError != null && assertImpl.getAttrName() == null && isFailureRecorded) {
+            List failedAsserts = new ArrayList();
+            failedAsserts.add(assertImpl);
+            addFailedAssertions(failedAsserts);
+        }
+        
+        return assertionError;
+        
+    } // evaluateOneAssertion
+    
+    
+    /*
+     * Add assertions to the failed assertions list, unless the assertions of attributes are being evaluated.
+     */
+    private void addFailedAssertions(List failedAsserts) {
+        
+        for (int idx = 0; fIsFailedAssertionRecorded && idx < failedAsserts.size(); idx++) {
             if (fFailedAssertions == null) {
                 fFailedAssertions = new XSAssertImpl[1];  
             }
@@ -834,12 +876,10 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 System.arraycopy(fFailedAssertions, 0, tempArray, 0, fFailedAssertions.length);
                 fFailedAssertions = tempArray;
             }
-            fFailedAssertions[fFailedAssertions.length-1] = (XSAssert) assertImpl;
+            fFailedAssertions[fFailedAssertions.length-1] = (XSAssert) failedAsserts.get(idx);
         }
         
-        return assertionError;
-        
-    } // evaluateOneAssertion
+    } // addFailedAssertions
     
     
     /*
@@ -849,6 +889,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                                                 boolean isAssertEvaluationFromSchema) {
         
         boolean isValidationFailedForUnion = true;
+        List failedAsserts = new ArrayList();
 
         for (int memberTypeIdx = 0; memberTypeIdx < memberTypes.getLength(); memberTypeIdx++) {
             XSSimpleTypeDefinition memType = (XSSimpleTypeDefinition) memberTypes.item(memberTypeIdx);            
@@ -874,9 +915,12 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                         XSAssertImpl assertImpl = (XSAssertImpl) iter.next();
                         try {
                           setXDMTypedValueOf$value(fCurrentAssertDomNode, value, memType, null, false, fXpath2DynamicContext);
-                          AssertionError assertError = evaluateOneAssertion(element, assertImpl, value, false, false);
+                          AssertionError assertError = evaluateOneAssertion(element, assertImpl, value, false, false, false);
                           if (assertError == null) {
                              assertsSucceeded++;  
+                          }
+                          else {
+                             failedAsserts.add(assertImpl);
                           }
                         }
                         catch(Exception ex) {
@@ -906,6 +950,10 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                    break;  
                 }
              }
+        }
+        
+        if (isValidationFailedForUnion) {
+            addFailedAssertions(failedAsserts);
         }
 
         return isValidationFailedForUnion;

@@ -357,4 +357,52 @@ public class PSVITests extends XercesAbstractTestCase {
 		   ex.printStackTrace();
 		}
 	}
+	
+	// the values are valid for the member types of unions which come after the first one
+	public void testPsvi15() {
+		String xmlfile = fDataDir+"/psvi/test11_1.xml";
+		String schemapath = fDataDir+"/psvi/test11.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			PSVIDocumentImpl resultDoc = new PSVIDocumentImpl();
+			v.validate(new DOMSource(getDomDocument(xmlfile)), new DOMResult(resultDoc));
+			assertNull(fErrSysId);
+			String[] elements = {"u", "l", "g", "x", "z"};
+			for (int i = 0; i < elements.length; i++) {
+				assertEquals(elements[i], 0, getFailedAssertions(resultDoc, elements[i]).getLength());
+			}
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	// the failed assertions of attributes don't belong to elements
+	public void testPsvi16() {
+		String xmlfile = fDataDir+"/psvi/test11_2.xml";
+		String schemapath = fDataDir+"/psvi/test11.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			PSVIDocumentImpl resultDoc = new PSVIDocumentImpl();
+			v.validate(new DOMSource(getDomDocument(xmlfile)), new DOMResult(resultDoc));
+			String[] elements = {"u", "l"};
+			for (int i = 0; i < elements.length; i++) {
+				ObjectList failedAssertions = getFailedAssertions(resultDoc, elements[i]);
+				assertEquals(elements[i], 2, failedAssertions.getLength());
+				assertEquals("$value lt 10", ((XSAssert) failedAssertions.item(0)).getTest().getXPathStr());
+				assertEquals("string-length($value) lt 5", ((XSAssert) failedAssertions.item(1)).getTest().getXPathStr());
+			}
+			elements = new String[] {"g", "x", "z"};
+			for (int i = 0; i < elements.length; i++) {
+				assertEquals(elements[i], 0, getFailedAssertions(resultDoc, elements[i]).getLength());
+			}
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
 }
