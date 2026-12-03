@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns:q="urn:q">
+    <a>q:x</a>
+    <b>q:x 1</b>
+</root>

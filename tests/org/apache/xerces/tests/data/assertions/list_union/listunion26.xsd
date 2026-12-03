@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:p">
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="a" type="ST2"/>
+                <xs:element name="b" type="ST4"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="ST1">
+        <xs:union memberTypes="xs:QName xs:integer"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="ST2">
+        <xs:restriction base="ST1">
+            <xs:enumeration value="p:x"/>
+            <xs:enumeration value="1"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="ST3">
+        <xs:list itemType="ST1"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="ST4">
+        <xs:restriction base="ST3">
+            <xs:enumeration value="p:x 1"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>

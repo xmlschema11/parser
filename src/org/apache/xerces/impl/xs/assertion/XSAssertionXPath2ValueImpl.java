@@ -366,7 +366,8 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
     
     
     /*
-     * Get the namespace context of the instance document, to resolve the prefixes of QName values.
+     * Get the namespace context of the instance document (or of the enumeration values of a schema), to resolve the
+     * prefixes of QName values.
      */
     protected NamespaceContext getInstanceNamespaceContext() {
         return null;

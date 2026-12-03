@@ -111,6 +111,9 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
     // false while evaluating the assertions of attributes
     private boolean fIsFailedAssertionRecorded = true;
     
+    // namespace context of the enumeration value being validated, when validating the facets of a schema
+    private NamespaceContext fEnumerationNamespaceContext = null;
+    
     // state to save the <assert> root type information, of the current assertion evaluation 
     private XSTypeDefinition fAssertRootTypeDef = null;
     
@@ -893,8 +896,16 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
     protected NamespaceContext getInstanceNamespaceContext() {
         // not set while validating the facets of a schema
         XMLSchemaValidator schemaValidator = (XMLSchemaValidator) getProperty("http://apache.org/xml/properties/assert/validator");
-        return schemaValidator != null ? schemaValidator.fNamespaceContext : null;
+        return schemaValidator != null ? schemaValidator.fNamespaceContext : fEnumerationNamespaceContext;
     } // getInstanceNamespaceContext
+    
+    
+    /*
+     * Set the namespace context of the enumeration value being validated, when validating the facets of a schema.
+     */
+    public void setEnumerationNamespaceContext(NamespaceContext namespaceContext) {
+        fEnumerationNamespaceContext = namespaceContext;
+    } // setEnumerationNamespaceContext
     
     
     /*

@@ -3301,4 +3301,49 @@ public class AssertionTests extends XercesAbstractTestCase {
 		}
 	}
 	
+	// enumerations with QName values of unions and lists of unions, with prefixes declared in the schema
+	public void testAssert182() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion26_1.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion26.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			assertNull(fErrSysId);
+			assertNull(fFatErrSysId);
+			assertTrue(failureList.size() == 0);
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	// enumerations with QName values of unions and lists of unions, with other namespaces in the instance
+	public void testAssert183() {
+		String xmlfile = fDataDir+"/assertions/list_union/listunion26_2.xml";
+		String schemapath = fDataDir+"/assertions/list_union/listunion26.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			List expectedMsgList = new ArrayList();
+			FailureMesgFragments mesgFragments;
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-enumeration-valid");
+			mesgFragments.setMessageFragment("Value 'q:x'");
+			expectedMsgList.add(mesgFragments);
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-enumeration-valid");
+			mesgFragments.setMessageFragment("Value 'q:x 1'");
+			expectedMsgList.add(mesgFragments);
+			assertTrue(failureList.size() == 4);
+			assertTrue(areErrorMessagesConsistent(expectedMsgList));
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
 }

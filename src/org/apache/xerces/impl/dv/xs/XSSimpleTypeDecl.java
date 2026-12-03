@@ -968,6 +968,8 @@ public class XSSimpleTypeDecl implements XSSimpleType, TypeInfo {
                         
                         for (int i = 0; i < size; i++) {
                            enumVal = (String)enumVals.elementAt(i);
+                           NamespaceContext enumNSContext = enumNSDecls != null ? (NamespaceContext)enumNSDecls.elementAt(i) : null;
+                           fAssertionProcessor.setEnumerationNamespaceContext(enumNSContext);
                            if (fAssertion != null) {                                                                                          
                                for (int idx = 0; idx < fAssertion.size(); idx++) {
                                   XSAssertImpl assertImpl = (XSAssertImpl)fAssertion.get(idx);
@@ -1022,7 +1024,8 @@ public class XSSimpleTypeDecl implements XSSimpleType, TypeInfo {
                                           boolean isValidationForListItemSuccessful = false;
                                           for (int idx = 0; idx < memberTypeList.size(); idx++) {
                                               XSSimpleTypeDecl xsSimpleTypeDecl = (XSSimpleTypeDecl)memberTypeList.get(idx);                  
-                                              if (XS11TypeHelper.isStrValueValidForASimpleType(listItemStrValue, xsSimpleTypeDecl, Constants.SCHEMA_VERSION_1_1)) {
+                                              if (XS11TypeHelper.isStrValueValidForASimpleType(listItemStrValue, xsSimpleTypeDecl, Constants.SCHEMA_VERSION_1_1, 
+                                                                                               enumNSContext)) {
                                                   Vector assertVector = xsSimpleTypeDecl.getAssertions();
                                                   if (assertVector != null) {
                                                      int noOfAsserts = assertVector.size();
