@@ -3403,4 +3403,61 @@ public class AssertionTests extends XercesAbstractTestCase {
 		}
 	}
 	
+	// QName values read from the nodes, with prefixes of the instance that are bound to the namespace of the schema
+	public void testAssert186() {
+		String xmlfile = fDataDir+"/assertions/namespace/ns9_1.xml";
+		String schemapath = fDataDir+"/assertions/namespace/ns9.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			assertNull(fErrSysId);
+			assertNull(fFatErrSysId);
+			assertTrue(failureList.size() == 0);
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	// QName values read from the nodes, with the prefix of the schema bound to another namespace in the instance
+	public void testAssert187() {
+		String xmlfile = fDataDir+"/assertions/namespace/ns9_2.xml";
+		String schemapath = fDataDir+"/assertions/namespace/ns9.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			List expectedMsgList = new ArrayList();
+			FailureMesgFragments mesgFragments;
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertion");
+			mesgFragments.setMessageFragment("for element 'a'");
+			expectedMsgList.add(mesgFragments);
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertion");
+			mesgFragments.setMessageFragment("for element 'b'");
+			expectedMsgList.add(mesgFragments);
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertion");
+			mesgFragments.setMessageFragment("for element 'c'");
+			expectedMsgList.add(mesgFragments);
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertion");
+			mesgFragments.setMessageFragment("for element 'd'");
+			expectedMsgList.add(mesgFragments);
+			mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("cvc-assertion");
+			mesgFragments.setMessageFragment("for element 'e'");
+			expectedMsgList.add(mesgFragments);
+			assertTrue(failureList.size() == 5);
+			assertTrue(areErrorMessagesConsistent(expectedMsgList));
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
 }

@@ -26,7 +26,7 @@
        Apache Software Foundation that were originally developed at iClick, Inc.,
        software copyright (c) 1999.
        
-   This product includes/uses an XPath 2.0 Processor (xpath20-1.6.0.jar,
+   This product includes/uses an XPath 2.0 Processor (xpath20-1.6.1.jar,
    https://github.com/xmlschema11/xpath20) derived from the PsychoPath
    XPath 2.0 Processor developed at The Eclipse Foundation
    (http://www.eclipse.org) and made available under
