@@ -301,8 +301,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                     boolean isTypeDerivedFromList = isTypeDerivedFromSTList(attrSimpleType);
                     boolean isTypeDerivedFromUnion = isTypeDerivedFromSTUnion(attrSimpleType);                
                     for (int assertIdx = 0; assertIdx < attrAssertList.size(); assertIdx++) {
-                        XSAssertImpl assertImpl = (XSAssertImpl)attrAssertList.get(assertIdx);
-                        assertImpl.setAttrName(attrQname.localpart);
+                        XSAssertImpl assertImpl = ((XSAssertImpl)attrAssertList.get(assertIdx)).copyForAttribute(attrQname.localpart);
                         evaluateOneAssertionFromSimpleType(element, attrValue, attrAugs, attrSimpleType, isTypeDerivedFromList, 
                                                            isTypeDerivedFromUnion, assertImpl, true, attrQname, false);
                         // evaluate assertions on itemType of xs:list

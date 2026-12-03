@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="e">
+        <xs:complexType>
+            <xs:simpleContent>
+                <xs:extension base="ST1">
+                    <xs:attribute name="a" type="ST1"/>
+                </xs:extension>
+            </xs:simpleContent>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="s" type="ST1"/>
+
+    <xs:simpleType name="ST1">
+        <xs:restriction base="xs:integer">
+            <xs:assertion test="$value lt 10"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>

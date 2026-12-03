@@ -338,7 +338,8 @@ public class XSDAssertionValidator {
                 // copy assertions to the parent list
                 if (attrAsserts != null) {
                    for (Iterator iter = attrAsserts.iterator(); iter.hasNext();) {
-                       attrAssertList.addXSObject((XSAssertImpl)iter.next());
+                       // the attribute name tells the complex type to skip them
+                       attrAssertList.addXSObject(((XSAssertImpl)iter.next()).copyForAttribute(attributes.getLocalName(attrIndx)));
                    }
                 }                            
             }           

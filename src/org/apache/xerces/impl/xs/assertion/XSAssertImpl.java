@@ -219,6 +219,23 @@ public class XSAssertImpl extends AbstractXPath2EngineImpl implements XSAssert {
     }
     
     /*
+     * Returns a copy of this assertion for an attribute, since this schema component is shared.
+     */
+    public XSAssertImpl copyForAttribute(String attrName) {
+        XSAssertImpl copy = new XSAssertImpl(fTypeDefinition, fAnnotations, fSchemaHandler);
+        copy.fAssertKind = fAssertKind;
+        copy.fTestExpr = fTestExpr;
+        copy.fCompiledXPathExpr = fCompiledXPathExpr;
+        copy.fXPathDefaultNamespace = fXPathDefaultNamespace;
+        copy.fXPath2NamespaceContext = fXPath2NamespaceContext;
+        copy.fAttrName = attrName;
+        copy.fAttrValue = fAttrValue;
+        copy.fMessage = fMessage;
+        copy.fVariety = fVariety;
+        return copy;
+    }
+    
+    /*
      * Tests if two assertion components are equal. Xerces has a specific notion of assertions equality, 
      * as described by the algorithm in this method.
      */

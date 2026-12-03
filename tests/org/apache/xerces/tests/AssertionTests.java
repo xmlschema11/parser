@@ -24,6 +24,8 @@ import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.Schema;
 import javax.xml.validation.Validator;
 
+import org.xml.sax.helpers.DefaultHandler;
+
 /**
  * @xerces.internal
  * 
@@ -3094,6 +3096,50 @@ public class AssertionTests extends XercesAbstractTestCase {
 			mesgFragments.setMessageFragment("cvc-datatype-valid.4.1.4");
 			mesgFragments.setMessageFragment("of element 'b'");
 			mesgFragments.setMessageFragment("Value '30'");
+			expectedMsgList.add(mesgFragments);
+			assertTrue(failureList.size() == 2);
+			assertTrue(areErrorMessagesConsistent(expectedMsgList));
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	// the type of the attribute is also the type of the content
+	public void testAssert174() {
+		String xmlfile = fDataDir+"/assertions/attributes/test_attr_shared1.xml";
+		String schemapath = fDataDir+"/assertions/attributes/test_attr_shared.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			List expectedMsgList = new ArrayList();
+			FailureMesgFragments mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("for element 'e' on schema type 'ST1'");
+			expectedMsgList.add(mesgFragments);
+			assertTrue(failureList.size() == 2);
+			assertTrue(areErrorMessagesConsistent(expectedMsgList));
+		} catch(Exception ex) {
+		   ex.printStackTrace();
+		   assertTrue(false);
+		}
+	}
+	
+	// validating an attribute doesn't change the assertions of the schema
+	public void testAssert175() {
+		String schemapath = fDataDir+"/assertions/attributes/test_attr_shared.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(new DefaultHandler());
+			v.validate(new StreamSource(fDataDir+"/assertions/attributes/test_attr_shared1.xml"));
+			v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(fDataDir+"/assertions/attributes/test_attr_shared2.xml"));
+			List expectedMsgList = new ArrayList();
+			FailureMesgFragments mesgFragments = new FailureMesgFragments();
+			mesgFragments.setMessageFragment("for element 's' on schema type 'ST1'");
 			expectedMsgList.add(mesgFragments);
 			assertTrue(failureList.size() == 2);
 			assertTrue(areErrorMessagesConsistent(expectedMsgList));
