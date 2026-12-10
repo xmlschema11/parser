@@ -195,9 +195,12 @@ public class XPathCollationSupport {
      * the codepoints of all the characters of the string in order.
      */
     public int[] getCodepointsFromString(String str) {
-        int[] codePointsArr = null;
+        int[] codePointsArr = new int[str.codePointCount(0, str.length())];
         
-        codePointsArr = (str.codePoints()).toArray();
+        for (int i = 0, j = 0; i < str.length(); j++) {
+            codePointsArr[j] = str.codePointAt(i);
+            i += Character.charCount(codePointsArr[j]);
+        }
         
         return codePointsArr;
     }
