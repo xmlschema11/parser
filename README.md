@@ -62,6 +62,8 @@ The results are in the `build` directory.
 
 With Java 21 or later, add `-Djavac.source=1.8 -Djavac.target=1.8` to the command.
 
+The classes are compiled for Java 7, but the build needs a later JDK to run: to compile them with the `javac` of a JDK 7, add `-Djavac.executable=<path of that javac>` to the command.
+
 To build everything, including the documentation, use the `all` target instead of `jars`.
 
 See [RELEASING.md](RELEASING.md) for how the releases are made.

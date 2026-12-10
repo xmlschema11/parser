@@ -101,6 +101,11 @@ Authors:
     
     <property name="javac.source" value="1.7"/>
     <property name="javac.target" value="1.7"/>
+    <!-- set javac.executable to compile with the javac of another JDK -->
+    <condition property="javac.fork" value="true" else="false">
+      <isset property="javac.executable"/>
+    </condition>
+    <property name="javac.executable" value=""/>
 
     <property name="build.src" value="${build.dir}/src"/>
     <property name="build.dest" value="${build.dir}/classes"/>
@@ -314,6 +319,8 @@ Authors:
            destdir="${build.dest}"
            source="${javac.source}"
            target="${javac.target}"
+           fork="${javac.fork}"
+           executable="${javac.executable}"
            classpath="${build.dir}/classes:${tools.dir}/${jar.apis}:${tools.dir}/${jar.resolver}:${tools.dir}/${jar.serializer}:${tools.dir}/${jar.xpath2}"
            debug="${debug}"
            debuglevel="${debuglevel}"
@@ -383,6 +390,8 @@ Authors:
            destdir="${build.dest}"
            source="${javac.source}"
            target="${javac.target}"
+           fork="${javac.fork}"
+           executable="${javac.executable}"
            classpath="${build.dir}/classes:${tools.dir}/${jar.apis}"
            debug="${debug}"
            debuglevel="${debuglevel}"
@@ -403,6 +412,8 @@ Authors:
            destdir="${build.tests.dir}"
            source="${javac.source}"
            target="${javac.target}"
+           fork="${javac.fork}"
+           executable="${javac.executable}"
            classpath="${tools.dir}/${jar.junit}:${tools.dir}/${jar.apis}:${build.dir}/classes"
            debug="${debug}"
            debuglevel="${debuglevel}"
@@ -1080,6 +1091,8 @@ Authors:
            destdir="${build.dest}"
            source="${javac.source}"
            target="${javac.target}"
+           fork="${javac.fork}"
+           executable="${javac.executable}"
            debug="${debug}"
            debuglevel="${debuglevel}"
            deprecation="${deprecation}"
@@ -1383,6 +1396,8 @@ Authors:
            destdir="${build.dest}"
            source="${javac.source}"
            target="${javac.target}"
+           fork="${javac.fork}"
+           executable="${javac.executable}"
            classpath="${build.dir}/classes:${tools.dir}/${jar.apis}"
            debug="${debug}"
            debuglevel="${debuglevel}"
