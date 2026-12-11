@@ -18,6 +18,7 @@
 package org.apache.xerces.tests;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,7 @@ import javax.xml.validation.Validator;
 
 import org.apache.xerces.impl.XMLErrorReporter;
 import org.apache.xerces.jaxp.SAXParserFactoryImpl;
+import org.apache.xerces.xni.QName;
 import org.apache.xerces.xni.XMLLocator;
 import org.apache.xerces.xni.XNIException;
 import org.xml.sax.XMLReader;
@@ -3492,4 +3494,55 @@ public class AssertionTests extends XercesAbstractTestCase {
 		assertNull(attrNames.get("element"));
 	}
 	
+	// the errors of the assertions tell whose value is invalid with two arguments that aren't in their message
+	public void testAssert189() throws Exception {
+		String xmlfile = fDataDir+"/assertions/attributes/test_attr_owner.xml";
+		String schemapath = fDataDir+"/assertions/attributes/test_attr_owner.xsd";
+		final List owners = new ArrayList();
+		SAXParserFactory factory = new SAXParserFactoryImpl();
+		factory.setNamespaceAware(true);
+		factory.setSchema(fSchemaFactory.newSchema(new StreamSource(schemapath)));
+		XMLReader reader = factory.newSAXParser().getXMLReader();
+		reader.setProperty("http://apache.org/xml/properties/internal/error-reporter", new XMLErrorReporter() {
+			public String reportError(XMLLocator location, String domain, String key, Object[] arguments, short severity, Exception exception) throws XNIException {
+				if ("cvc-attribute.3".equals(key)) {
+					owners.add(key + " " + arguments[0] + "/@" + arguments[1]);
+				}
+				else if (arguments.length > 1 && arguments[arguments.length - 2] instanceof QName) {
+					QName element = (QName) arguments[arguments.length - 2];
+					QName attribute = (QName) arguments[arguments.length - 1];
+					owners.add(key + " " + element.rawname + (attribute != null ? "/@" + attribute.rawname : ""));
+				}
+				return null;
+			}
+		});
+		reader.parse(xmlfile);
+		assertEquals(Arrays.asList(new String[] {
+			"cvc-assertions-valid atomic/@a",
+			"cvc-assertion atomic/@a",
+			"cvc-assertions-valid atomic/@q:a",
+			"cvc-assertion atomic/@q:a",
+			"cvc-assertions-valid atomic",
+			"cvc-assertion atomic",
+			"cvc-assertion-failure-mesg message/@a",
+			"cvc-assertion-failure-mesg message",
+			"cvc-assertions-valid list/@a",
+			"cvc-assertion list/@a",
+			"cvc-assertions-valid list",
+			"cvc-assertion list",
+			"cvc-assertions-valid restrictedList/@a",
+			"cvc-assertion restrictedList/@a",
+			"cvc-assertions-valid-union-attr union/@a",
+			"cvc-datatype-valid.1.2.3 union/@a",
+			"cvc-attribute.3 union/@a",
+			"cvc-assertions-valid-union-attr union/@q:u",
+			"cvc-datatype-valid.1.2.3 union/@q:u",
+			"cvc-attribute.3 union/@q:u",
+			"cvc-assertions-valid-union-elem union",
+			"cvc-datatype-valid.1.2.3 union",
+			"cvc-datatype-valid_attr.4.1.4 listOfUnion/@a",
+			"cvc-datatype-valid.4.1.4 listOfUnion",
+		}), owners);
+	}
+
 }

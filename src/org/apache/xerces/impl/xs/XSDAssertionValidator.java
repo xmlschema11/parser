@@ -337,9 +337,11 @@ public class XSDAssertionValidator {
                 List attrAsserts = getAssertsFromSimpleType(attrType);
                 // copy assertions to the parent list
                 if (attrAsserts != null) {
+                   QName attrName = new QName();
+                   attributes.getName(attrIndx, attrName);
                    for (Iterator iter = attrAsserts.iterator(); iter.hasNext();) {
                        // the attribute name tells the complex type to skip them
-                       attrAssertList.addXSObject(((XSAssertImpl)iter.next()).copyForAttribute(attributes.getLocalName(attrIndx)));
+                       attrAssertList.addXSObject(((XSAssertImpl)iter.next()).copyForAttribute(attrName));
                    }
                 }                            
             }           

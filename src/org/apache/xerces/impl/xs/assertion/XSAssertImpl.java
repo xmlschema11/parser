@@ -21,6 +21,7 @@ import org.apache.xerces.impl.xs.AbstractXPath2EngineImpl;
 import org.apache.xerces.impl.xs.traversers.XSDHandler;
 import org.apache.xerces.impl.xs.util.XS11TypeHelper;
 import org.apache.xerces.util.NamespaceSupport;
+import org.apache.xerces.xni.QName;
 import org.apache.xerces.xs.XSConstants;
 import org.apache.xerces.xs.XSNamespaceItem;
 import org.apache.xerces.xs.XSObjectList;
@@ -63,6 +64,9 @@ public class XSAssertImpl extends AbstractXPath2EngineImpl implements XSAssert {
     // value of this object would be the attribute's name.
     private String fAttrName = null;
     
+    // the qualified name of that attribute: its local name isn't enough to find it in the document
+    private QName fAttrQName = null;
+
     // a non-null value of this object indicates that this assertion belongs to an attribute's schema type, and
     // value of this object would be the attribute's value.
     private String fAttrValue = null;
@@ -194,6 +198,10 @@ public class XSAssertImpl extends AbstractXPath2EngineImpl implements XSAssert {
         return fAttrName;  
     }
     
+    public QName getAttrQName() {
+        return fAttrQName;
+    }
+
     public String getAttrValue() {
         return fAttrValue;  
     }
@@ -221,14 +229,15 @@ public class XSAssertImpl extends AbstractXPath2EngineImpl implements XSAssert {
     /*
      * Returns a copy of this assertion for an attribute, since this schema component is shared.
      */
-    public XSAssertImpl copyForAttribute(String attrName) {
+    public XSAssertImpl copyForAttribute(QName attrName) {
         XSAssertImpl copy = new XSAssertImpl(fTypeDefinition, fAnnotations, fSchemaHandler);
         copy.fAssertKind = fAssertKind;
         copy.fTestExpr = fTestExpr;
         copy.fCompiledXPathExpr = fCompiledXPathExpr;
         copy.fXPathDefaultNamespace = fXPathDefaultNamespace;
         copy.fXPath2NamespaceContext = fXPath2NamespaceContext;
-        copy.fAttrName = attrName;
+        copy.fAttrName = attrName.localpart;
+        copy.fAttrQName = new QName(attrName);
         copy.fAttrValue = fAttrValue;
         copy.fMessage = fMessage;
         copy.fVariety = fVariety;

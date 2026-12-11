@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:attr-owner" xmlns:xerces="http://xerces.apache.org">
+
+    <xs:import namespace="urn:attr-owner" schemaLocation="test_attr_owner_q.xsd"/>
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="atomic">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="short">
+                                <xs:attribute name="a" type="short"/>
+                                <xs:attribute ref="p:a"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="message">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="shortWithMessage">
+                                <xs:attribute name="a" type="shortWithMessage"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="list">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="evenList">
+                                <xs:attribute name="a" type="evenList"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="restrictedList">
+                    <xs:complexType>
+                        <xs:attribute name="a" type="shortEvenList"/>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="union">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="dateOrEven">
+                                <xs:attribute name="a" type="dateOrEven"/>
+                                <xs:attribute ref="p:u"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="listOfUnion">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="dateOrEvenList">
+                                <xs:attribute name="a" type="dateOrEvenList"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="short">
+        <xs:restriction base="xs:string">
+            <xs:assertion test="string-length($value) lt 3"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="shortWithMessage">
+        <xs:restriction base="xs:string">
+            <xs:assertion test="string-length($value) lt 3" xerces:message="Too long"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="even">
+        <xs:restriction base="xs:int">
+            <xs:assertion test="$value mod 2 = 0"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="evenList">
+        <xs:list itemType="even"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="shortEvenList">
+        <xs:restriction base="evenList">
+            <xs:assertion test="count($value) lt 5"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="dateOrEven">
+        <xs:union memberTypes="xs:date even"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="dateOrEvenList">
+        <xs:list itemType="dateOrEven"/>
+    </xs:simpleType>
+
+</xs:schema>

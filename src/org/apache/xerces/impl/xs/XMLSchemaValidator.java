@@ -3209,7 +3209,7 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
     
     // The two names added to the arguments aren't in the message: they tell the error
     // reporters whose value is invalid (no attribute for the content of the element)
-    private static Object[] withValueOwner(Object[] args, QName element, QName attribute) {
+    static Object[] withValueOwner(Object[] args, QName element, QName attribute) {
         final int count = args != null ? args.length : 0;
         final Object[] result = new Object[count + 2];
         if (count > 0) {

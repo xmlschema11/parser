@@ -241,13 +241,13 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                     boolean isTypeDerivedFromList = isTypeDerivedFromSTList(attrSimpleType);
                     boolean isTypeDerivedFromUnion = isTypeDerivedFromSTUnion(attrSimpleType);                
                     for (int assertIdx = 0; assertIdx < attrAssertList.size(); assertIdx++) {
-                        XSAssertImpl assertImpl = ((XSAssertImpl)attrAssertList.get(assertIdx)).copyForAttribute(attrQname.localpart);
+                        XSAssertImpl assertImpl = ((XSAssertImpl)attrAssertList.get(assertIdx)).copyForAttribute(attrQname);
                         evaluateOneAssertionFromSimpleType(element, attrValue, attrAugs, attrSimpleType, isTypeDerivedFromList, 
                                                            isTypeDerivedFromUnion, assertImpl, true, attrQname, false);
                         // evaluate assertions on itemType of xs:list
                         XSSimpleTypeDefinition attrItemType = attrSimpleType.getItemType();
                         if (isTypeDerivedFromList && attrItemType != null) {
-                            evaluateAssertsFromItemTypeOfSTList(element, attrItemType, attrValue, false);
+                            evaluateAssertsFromItemTypeOfSTList(element, attrQname, attrItemType, attrValue, false);
                         }
                     }                
                 }
@@ -452,9 +452,9 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         if (simpleTypeDefn != null && value != null) {
             List invalidItems = getInvalidItemsOfSTListOfUnion(element, simpleTypeDefn, value);
             for (int idx = 0; idx < invalidItems.size(); idx++) {
-                fXmlSchemaValidator.reportSchemaError("cvc-datatype-valid.4.1.4", new Object[] {value, element.rawname, 
+                reportValueError("cvc-datatype-valid.4.1.4", new Object[] {value, element.rawname,
                                                       invalidItems.get(idx), XS11TypeHelper.getSchemaTypeName(
-                                                      (XSTypeDefinition) simpleTypeDefn.getItemType())});
+                                                      (XSTypeDefinition) simpleTypeDefn.getItemType())}, element, null);
             }
         }
         
@@ -472,10 +472,12 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 XSSimpleTypeDefinition attrSimpleType = (XSSimpleTypeDefinition) attrPsvi.getTypeDefinition();
                 String attrValue = attributes.getValue(attrIdx);
                 List invalidItems = getInvalidItemsOfSTListOfUnion(element, attrSimpleType, attrValue);
+                QName attrQname = new QName();
+                attributes.getName(attrIdx, attrQname);
                 for (int idx = 0; idx < invalidItems.size(); idx++) {
-                    fXmlSchemaValidator.reportSchemaError("cvc-datatype-valid_attr.4.1.4", new Object[] {attrValue, element.rawname, 
+                    reportValueError("cvc-datatype-valid_attr.4.1.4", new Object[] {attrValue, element.rawname,
                                                           attributes.getQName(attrIdx), invalidItems.get(idx), 
-                                                          XS11TypeHelper.getSchemaTypeName((XSTypeDefinition) attrSimpleType.getItemType())});
+                                                          XS11TypeHelper.getSchemaTypeName((XSTypeDefinition) attrSimpleType.getItemType())}, element, attrQname);
                 }
             }
         }
@@ -611,7 +613,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                    isAssertSucceeded = Boolean.FALSE;  
                 }
                 else {
-                   fXmlSchemaValidator.reportSchemaError("cvc-attribute.3", new Object[] {element.rawname, attrQname.localpart, value, ((XSSimpleTypeDecl)simpleTypeDefn).getTypeName()});
+                   fXmlSchemaValidator.reportSchemaError("cvc-attribute.3", new Object[] {element.rawname, attrQname.rawname, value, ((XSSimpleTypeDecl)simpleTypeDefn).getTypeName()});
                 }
             } 
         }
@@ -626,6 +628,15 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
      */
     public Boolean evaluateAssertsFromItemTypeOfSTList(QName element, XSSimpleTypeDefinition listItemType, String value, 
                                                        boolean isAssertEvaluationFromSchema) throws Exception {
+        return evaluateAssertsFromItemTypeOfSTList(element, null, listItemType, value, isAssertEvaluationFromSchema);
+    }
+
+
+    /*
+     * Evaluate assertions on itemType of xs:list, for the value of an attribute when attrQname isn't null.
+     */
+    private Boolean evaluateAssertsFromItemTypeOfSTList(QName element, QName attrQname, XSSimpleTypeDefinition listItemType, String value,
+                                                        boolean isAssertEvaluationFromSchema) throws Exception {
         
         Boolean isAssertSucceeded = Boolean.TRUE;
         
@@ -634,6 +645,9 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         if (listItemType.getVariety() ==  XSSimpleTypeDefinition.VARIETY_ATOMIC && itemTypeAsserts.size() > 0) {
             for (int assertIdx = 0; assertIdx < itemTypeAsserts.size(); assertIdx++) {
                 XSAssertImpl itemTypeAssert = (XSAssertImpl) itemTypeAsserts.get(assertIdx);
+                if (attrQname != null) {
+                    itemTypeAssert = itemTypeAssert.copyForAttribute(attrQname);
+                }
                 StringTokenizer listStrTokens = new StringTokenizer(value, " \n\t\r");
                 while (listStrTokens.hasMoreTokens()) {
                     String listItemStrValue = listStrTokens.nextToken();
@@ -722,13 +736,13 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 isValueValid = false;
                 if (assertImpl.getAttrName() == null) {
                     // assertion evaluation was for an element
-                    fXmlSchemaValidator.reportSchemaError("cvc-assertions-valid-union-elem", new Object[] {value, element.rawname, ((XSSimpleTypeDecl)simpleTypeDefn).getTypeName()});
+                    reportValueError("cvc-assertions-valid-union-elem", new Object[] {value, element.rawname, ((XSSimpleTypeDecl)simpleTypeDefn).getTypeName()}, element, null);
                 }
                 else {
                     // assertion evaluation was for an attribute
-                    fXmlSchemaValidator.reportSchemaError("cvc-assertions-valid-union-attr", new Object[] {value, assertImpl.getAttrName(), element.rawname, ((XSSimpleTypeDecl)simpleTypeDefn).getTypeName()});
+                    reportValueError("cvc-assertions-valid-union-attr", new Object[] {value, assertImpl.getAttrName(), element.rawname, ((XSSimpleTypeDecl)simpleTypeDefn).getTypeName()}, element, assertImpl.getAttrQName());
                 }
-                fXmlSchemaValidator.reportSchemaError("cvc-datatype-valid.1.2.3", new Object[] {value, ((XSSimpleTypeDecl)simpleTypeDefn).getTypeName()});
+                reportValueError("cvc-datatype-valid.1.2.3", new Object[] {value, ((XSSimpleTypeDecl)simpleTypeDefn).getTypeName()}, element, assertImpl.getAttrQName());
             } 
          }
          else if (isTypeDerivedFromUnion) {
@@ -1005,6 +1019,15 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
     }    
     
     /*
+     * Reports an error adding to its arguments the names of the element and of the attribute (null for the content
+     * of the element) whose value is invalid, like the schema validator does for the simple type errors.
+     */
+    private void reportValueError(String key, Object[] args, QName element, QName attribute) {
+        fXmlSchemaValidator.reportSchemaError(key, XMLSchemaValidator.withValueOwner(args, element, attribute));
+    }
+
+
+    /*
      * Method to report assertions error messages.
      */
     private void reportAssertionsError(AssertionError assertError) {
@@ -1046,6 +1069,9 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         }
             
         String mesgSuffix = "".equals(listAssertErrMessage) ? exceptionMesg : (listAssertErrMessage + ("".equals(exceptionMesg) ? "" : " " + exceptionMesg));
+        // the names of the element and of the attribute aren't in the messages: they tell the error reporters
+        // where the value is
+        QName attrQname = assertImpl.getAttrQName();
         String userDefinedMessage = assertImpl.getMessage();
         if (userDefinedMessage != null) {
            // substitute all placeholder macro instances of "{$value}" with atomic value stored in variable "value"
@@ -1057,18 +1083,18 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                userDefinedMessage = userDefinedMessage + ".";    
            }
            userDefinedMessage = "Assertion failed for schema type '" + typeNameStr + "'. " + userDefinedMessage;          
-           fXmlSchemaValidator.reportSchemaError("cvc-assertion-failure-mesg", new Object[] {userDefinedMessage, mesgSuffix});    
+           reportValueError("cvc-assertion-failure-mesg", new Object[] {userDefinedMessage, mesgSuffix}, element, attrQname);
         }
         else {
            if (assertImpl.getAssertKind() == XSConstants.ASSERTION) {
               // error for xs:assert component
-              fXmlSchemaValidator.reportSchemaError(key, new Object[] {elemNameAnnotation, assertImpl.getTest().getXPathStr(), typeNameStr, mesgSuffix});
+              reportValueError(key, new Object[] {elemNameAnnotation, assertImpl.getTest().getXPathStr(), typeNameStr, mesgSuffix}, element, attrQname);
            }
            else {
                // errors for xs:assertion facet
-               // the attribute name isn't in the message: it tells the error reporters where the value is
-               fXmlSchemaValidator.reportSchemaError("cvc-assertions-valid", new Object[] {value, assertImpl.getTest().getXPathStr(), exceptionMesg, assertImpl.getAttrName()});
-               fXmlSchemaValidator.reportSchemaError(key, new Object[] {elemNameAnnotation, assertImpl.getTest().getXPathStr(), typeNameStr, mesgSuffix});  
+               // the fourth argument is the local name of the attribute: it is kept for the error reporters that use it
+               reportValueError("cvc-assertions-valid", new Object[] {value, assertImpl.getTest().getXPathStr(), exceptionMesg, assertImpl.getAttrName()}, element, attrQname);
+               reportValueError(key, new Object[] {elemNameAnnotation, assertImpl.getTest().getXPathStr(), typeNameStr, mesgSuffix}, element, attrQname);
            }
         }
         

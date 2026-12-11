@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns:q="urn:attr-owner">
+    <atomic a="atomic a" q:a="atomic q:a">atomic text</atomic>
+    <message a="message a">message text</message>
+    <list a="2 11">4 13</list>
+    <restrictedList a="2 25"/>
+    <union a="15" q:u="17">19</union>
+    <listOfUnion a="2 21">4 23</listOfUnion>
+</root>
