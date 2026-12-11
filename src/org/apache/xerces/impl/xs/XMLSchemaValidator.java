@@ -2695,7 +2695,7 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
             }
         } 
         catch (InvalidDatatypeValueException idve) {
-            reportSchemaError(idve.getKey(), idve.getArgs());
+            reportSchemaError(idve.getKey(), withValueOwner(idve.getArgs(), element, fTempQName));
             reportSchemaError(
                 "cvc-attribute.3",
                 new Object[] { element.rawname, fTempQName.rawname, attrValue, 
@@ -3036,7 +3036,7 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
                     }
                 } catch (InvalidDatatypeValueException e) {
                     fIsAssertProcessingNeededForSTUnionElem = false;
-                    reportSchemaError(e.getKey(), e.getArgs());
+                    reportSchemaError(e.getKey(), withValueOwner(e.getArgs(), element, null));
                     reportSchemaError(
                         "cvc-type.3.1.3",
                         new Object[] { element.rawname, textContent });
@@ -3081,7 +3081,7 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
                     }
                 } catch (InvalidDatatypeValueException e) {
                     fIsAssertProcessingNeededForSTUnionElem = false;
-                    reportSchemaError(e.getKey(), e.getArgs());
+                    reportSchemaError(e.getKey(), withValueOwner(e.getArgs(), element, null));
                     reportSchemaError("cvc-complex-type.2.2", new Object[] { element.rawname });
                 }
                 // REVISIT: eventually, this method should return the same actualValue as elementLocallyValidType...
@@ -3205,6 +3205,20 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
         }
         ret.append('}');
         return ret.toString();
+    }
+    
+    // The two names added to the arguments aren't in the message: they tell the error
+    // reporters whose value is invalid (no attribute for the content of the element)
+    private static Object[] withValueOwner(Object[] args, QName element, QName attribute) {
+        final int count = args != null ? args.length : 0;
+        final Object[] result = new Object[count + 2];
+        if (count > 0) {
+            System.arraycopy(args, 0, result, 0, count);
+        }
+        // the scanner reuses its names
+        result[count] = new QName(element);
+        result[count + 1] = attribute != null ? new QName(attribute) : null;
+        return result;
     }
     
 } // class XMLSchemaValidator

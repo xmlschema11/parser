@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns:q="urn:value-owner">
+    <simple>simple text</simple>
+    <complex a="attribute a" q:b="attribute b">complex text</complex>
+</root>

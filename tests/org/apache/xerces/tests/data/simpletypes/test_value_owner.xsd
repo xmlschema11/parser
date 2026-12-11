@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:value-owner" elementFormDefault="qualified">
+
+    <xs:import namespace="urn:value-owner" schemaLocation="test_value_owner_attr.xsd"/>
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="simple" type="shortString"/>
+                <xs:element name="complex">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="shortString">
+                                <xs:attribute name="a" type="shortString"/>
+                                <xs:attribute ref="p:b"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="shortString">
+        <xs:restriction base="xs:string">
+            <xs:maxLength value="3"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>
