@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <simple>2 4</simple>
+    <complex a="6 8">10 12</complex>
+    <restricted>14 16</restricted>
+    <fewSimple>18 20</fewSimple>
+    <fewComplex a="22 24">26 28</fewComplex>
+</root>

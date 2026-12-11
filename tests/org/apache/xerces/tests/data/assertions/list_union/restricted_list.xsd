@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="simple" type="shortEvenList" maxOccurs="unbounded"/>
+                <xs:element name="complex" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="shortEvenList">
+                                <xs:attribute name="a" type="shortEvenList"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="restricted" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:restriction base="shortEvenListWithAttribute">
+                                <xs:assertion test="count($value) lt 4"/>
+                            </xs:restriction>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="fewSimple" type="fewEvenList" maxOccurs="unbounded"/>
+                <xs:element name="fewComplex" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="fewEvenList">
+                                <xs:attribute name="a" type="fewEvenList"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:complexType name="shortEvenListWithAttribute">
+        <xs:simpleContent>
+            <xs:extension base="shortEvenList">
+                <xs:attribute name="a" type="xs:string"/>
+            </xs:extension>
+        </xs:simpleContent>
+    </xs:complexType>
+
+    <xs:simpleType name="even">
+        <xs:restriction base="xs:int">
+            <xs:assertion test="$value mod 2 = 0"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="evenList">
+        <xs:list itemType="even"/>
+    </xs:simpleType>
+
+    <!-- a list restricted with more than one assertion -->
+    <xs:simpleType name="shortEvenList">
+        <xs:restriction base="evenList">
+            <xs:assertion test="count($value) gt 1"/>
+            <xs:assertion test="count($value) lt 5"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- a list restricted without assertions -->
+    <xs:simpleType name="fewEvenList">
+        <xs:restriction base="evenList">
+            <xs:maxLength value="3"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>

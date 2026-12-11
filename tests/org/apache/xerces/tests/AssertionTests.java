@@ -3545,4 +3545,55 @@ public class AssertionTests extends XercesAbstractTestCase {
 		}), owners);
 	}
 
+	// the assertions of the items of a restricted list aren't evaluated on the whole list
+	public void testAssert190() {
+		String xmlfile = fDataDir+"/assertions/list_union/restricted_list_valid.xml";
+		String schemapath = fDataDir+"/assertions/list_union/restricted_list.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			assertNull(fErrSysId);
+			assertNull(fFatErrSysId);
+		} catch(Exception ex) {
+			ex.printStackTrace();
+			assertTrue(false);
+		}
+	}
+
+	// every invalid item of a restricted list is reported once
+	public void testAssert191() throws Exception {
+		String xmlfile = fDataDir+"/assertions/list_union/restricted_list_invalid.xml";
+		String schemapath = fDataDir+"/assertions/list_union/restricted_list.xsd";
+		final List errors = new ArrayList();
+		SAXParserFactory factory = new SAXParserFactoryImpl();
+		factory.setNamespaceAware(true);
+		factory.setSchema(fSchemaFactory.newSchema(new StreamSource(schemapath)));
+		XMLReader reader = factory.newSAXParser().getXMLReader();
+		reader.setProperty("http://apache.org/xml/properties/internal/error-reporter", new XMLErrorReporter() {
+			public String reportError(XMLLocator location, String domain, String key, Object[] arguments, short severity, Exception exception) throws XNIException {
+				if ("cvc-assertions-valid".equals(key)) {
+					QName element = (QName) arguments[arguments.length - 2];
+					QName attribute = (QName) arguments[arguments.length - 1];
+					errors.add(arguments[0] + " " + element.rawname + (attribute != null ? "/@" + attribute.rawname : "") + " " + arguments[2]);
+				}
+				else if (!"cvc-assertion".equals(key)) {
+					errors.add(key);
+				}
+				return null;
+			}
+		});
+		reader.parse(xmlfile);
+		assertEquals(Arrays.asList(new String[] {
+			"31 simple ",
+			"33 complex/@a ",
+			"35 complex ",
+			"37 restricted ",
+			"39 fewSimple ",
+			"41 fewComplex/@a ",
+			"43 fewComplex ",
+		}), errors);
+	}
+
 }

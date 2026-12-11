@@ -244,12 +244,12 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                         XSAssertImpl assertImpl = ((XSAssertImpl)attrAssertList.get(assertIdx)).copyForAttribute(attrQname);
                         evaluateOneAssertionFromSimpleType(element, attrValue, attrAugs, attrSimpleType, isTypeDerivedFromList, 
                                                            isTypeDerivedFromUnion, assertImpl, true, attrQname, false);
-                        // evaluate assertions on itemType of xs:list
-                        XSSimpleTypeDefinition attrItemType = attrSimpleType.getItemType();
-                        if (isTypeDerivedFromList && attrItemType != null) {
-                            evaluateAssertsFromItemTypeOfSTList(element, attrQname, attrItemType, attrValue, false);
-                        }
-                    }                
+                    }
+                    // evaluate assertions on itemType of xs:list: once, whatever the number of the other assertions is
+                    XSSimpleTypeDefinition attrItemType = attrSimpleType.getItemType();
+                    if (isTypeDerivedFromList && attrItemType != null) {
+                        evaluateAssertsFromItemTypeOfSTList(element, attrQname, attrItemType, attrValue, false);
+                    }
                 }
             }
         }
@@ -589,7 +589,11 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
             }                         
         }
         else if (simpleTypeDefn.getVariety() == XSSimpleTypeDefinition.VARIETY_LIST) {
-            // evaluating assertions for "simpleType -> list"                    
+            // evaluating assertions for "simpleType -> list"
+            if (isTypeDerivedFromList && isAssertionOfListItemType(assertImpl)) {
+                // it is about every item, not about the list: evaluateAssertsFromItemTypeOfSTList evaluates it
+                return isAssertSucceeded;
+            }
             isAssertSucceeded = evaluateAssertionOnSTListValue(element, value, assertImpl, false, simpleTypeDefn.getItemType(), isTypeDerivedFromList, isAssertEvaluationFromSchema); 
         }
         else if (!isAttribute && ((Boolean)augs.getItem(XSAssertConstants.isAssertProcNeededForUnionElem)).booleanValue()) {
@@ -623,6 +627,19 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
     } // evaluateOneAssertionFromSimpleType
     
     
+    /*
+     * Whether an assertion comes from the itemType of an xs:list, and not from the xs:list itself.
+     */
+    private boolean isAssertionOfListItemType(XSAssertImpl assertImpl) {
+        XSTypeDefinition typeDefn = assertImpl.getTypeDefinition();
+        if (typeDefn instanceof XSComplexTypeDefinition) {
+            typeDefn = ((XSComplexTypeDefinition) typeDefn).getSimpleType();
+        }
+        return typeDefn instanceof XSSimpleTypeDefinition
+               && ((XSSimpleTypeDefinition) typeDefn).getVariety() != XSSimpleTypeDefinition.VARIETY_LIST;
+    }
+
+
     /*
      * Evaluate assertions from itemType with variety 'atomic' on a simpleType->list.
      */
@@ -776,6 +793,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
             fXpath2DynamicContext.set_variable(new org.eclipse.wst.xml.xpath2.processor.internal.types.QName("value"), XS11TypeHelper.getXPath2ResultSequence(new ArrayList()));
         }
         
+        XSSimpleTypeDefinition listItemType = null;
         XSObjectList assertList = (XSObjectList) assertions;
         for (int assertIdx = 0; assertIdx < assertList.size(); assertIdx++) {
             XSAssertImpl assertImpl = (XSAssertImpl) assertList.get(assertIdx);
@@ -816,16 +834,19 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 restorePsviInfoForXPathContext(elemPsvi);
                 evaluateOneAssertionFromSimpleType(element, value, augs, simpleTypeDefn, isTypeDerivedFromList, isTypeDerivedFromUnion, assertImpl, false, null, false);
                 savePsviInfoWithUntypingOfAssertRoot(elemPsvi, true);
-                // evaluate assertions on itemType of xs:list
-                XSSimpleTypeDefinition listItemType = simpleTypeDefn.getItemType();
-                if (isTypeDerivedFromList && listItemType != null) {
-                    restorePsviInfoForXPathContext(elemPsvi);
-                    evaluateAssertsFromItemTypeOfSTList(element, listItemType, value, false);
-                    savePsviInfoWithUntypingOfAssertRoot(elemPsvi, true);;
+                if (isTypeDerivedFromList && simpleTypeDefn.getItemType() != null) {
+                    listItemType = simpleTypeDefn.getItemType();
                 }
             }            
         }       
         
+        // evaluate assertions on itemType of xs:list: once, whatever the number of the other assertions is
+        if (listItemType != null) {
+            restorePsviInfoForXPathContext(elemPsvi);
+            evaluateAssertsFromItemTypeOfSTList(element, listItemType, value, false);
+            savePsviInfoWithUntypingOfAssertRoot(elemPsvi, true);
+        }
+
         // the simple content may have variety list whose itemType is union
         evaluateAssertsFromUnionItemTypeOfSTListElem(element, value, augs);
         
