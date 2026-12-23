@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:notation name="png" public="image/png"/>
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="number" type="xs:double"/>
+                <xs:element name="limit" default="+INF">
+                    <xs:simpleType>
+                        <xs:restriction base="xs:double">
+                            <xs:enumeration value="+INF"/>
+                        </xs:restriction>
+                    </xs:simpleType>
+                </xs:element>
+                <xs:element name="format" type="xs:NOTATION"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>

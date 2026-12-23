@@ -197,11 +197,19 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
             fSchemaLoader.setProperty(XML_SCHEMA_VERSION, value);
             fSchemaVersion = fSchemaLoader.getSchemaVersion();
             fXSConstraints = fSchemaLoader.getXSConstraints();
+            // reset() may have already chosen the helper of the previous version
+            final TypeValidatorHelper typeValidatorHelper = TypeValidatorHelper.getInstance(fSchemaVersion);
+            fValidationState.setTypeValidatorHelper(typeValidatorHelper);
+            fState4XsiType.setTypeValidatorHelper(typeValidatorHelper);
+            fState4ApplyDefault.setTypeValidatorHelper(typeValidatorHelper);
             if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
                 if (fIDContext == null) {
                     fIDContext = new IDContext();
                 }
                 fValidationState.setIDContext(fIDContext);
+                if (fDatatypeXMLVersion != null) {
+                    applyDatatypeXMLVersion();
+                }
             }
             else {
                 fValidationState.setIDContext(null);
@@ -209,6 +217,13 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
             }
         }
     } // setProperty(String,Object)
+
+    // the XML version of the datatypes is the one of XML 1.0 with XML Schema 1.0
+    private void applyDatatypeXMLVersion() {
+        fValidationState.setDatatypeXMLVersion(
+                fSchemaVersion == Constants.SCHEMA_VERSION_1_1 && "1.1".equals(fDatatypeXMLVersion)
+                        ? Constants.XML_VERSION_1_1 : Constants.XML_VERSION_1_0);
+    }
 
     /**
      * Returns the default state for a feature, or null if this
@@ -1011,24 +1026,18 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
             fExternalNoNamespaceSchema = null;
         }
 
-        // get datatype xml version
-        if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
-            try {
-                final Object xmlVer = componentManager.getProperty(DATATYPE_XML_VERSION);
-                if (xmlVer instanceof String) {
-                    fDatatypeXMLVersion = (String) xmlVer;
-                    if ("1.1".equals(xmlVer)) {
-                        fValidationState.setDatatypeXMLVersion(Constants.XML_VERSION_1_1);
-                    }
-                    else {
-                        fValidationState.setDatatypeXMLVersion(Constants.XML_VERSION_1_0);
-                    }
-                }
+        // get datatype xml version: it is used with XML Schema 1.1 only,
+        // which may be set after the reset
+        try {
+            final Object xmlVer = componentManager.getProperty(DATATYPE_XML_VERSION);
+            if (xmlVer instanceof String) {
+                fDatatypeXMLVersion = (String) xmlVer;
+                applyDatatypeXMLVersion();
             }
-            catch (XMLConfigurationException e) {
-                fDatatypeXMLVersion = null;
-                fValidationState.setDatatypeXMLVersion(Constants.XML_VERSION_1_0);
-            }
+        }
+        catch (XMLConfigurationException e) {
+            fDatatypeXMLVersion = null;
+            fValidationState.setDatatypeXMLVersion(Constants.XML_VERSION_1_0);
         }
 
         // store the external schema locations. they are set when reset is called,

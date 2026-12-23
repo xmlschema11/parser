@@ -3968,19 +3968,18 @@ public class XSDHandler {
         } catch (XMLConfigurationException e) {
         }
 
-        if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
-            try {
-                final Object xmlVer = componentManager.getProperty(DATATYPE_XML_VERSION);
-                if (xmlVer instanceof String) {
-                    fDatatypeXMLVersion = (String) xmlVer;
-                }
-                else {
-                    fDatatypeXMLVersion = null;
-                }
+        // used with XML Schema 1.1 only, which may be set after the reset
+        try {
+            final Object xmlVer = componentManager.getProperty(DATATYPE_XML_VERSION);
+            if (xmlVer instanceof String) {
+                fDatatypeXMLVersion = (String) xmlVer;
             }
-            catch (XMLConfigurationException e) {
+            else {
                 fDatatypeXMLVersion = null;
             }
+        }
+        catch (XMLConfigurationException e) {
+            fDatatypeXMLVersion = null;
         }
 
         fTypeValidatorHelper = TypeValidatorHelper.getInstance(fSchemaVersion);        
@@ -4772,6 +4771,8 @@ public class XSDHandler {
     public void setSchemaVersionInfo(short version, XSConstraints xsConstraints) {
         fSchemaVersion = version;
         fXSConstraints = xsConstraints;
+        // reset() may have already chosen the helper of the previous version
+        fTypeValidatorHelper = TypeValidatorHelper.getInstance(version);
         if (version < Constants.SCHEMA_VERSION_1_1) {
             fSupportedVersion = SUPPORTED_VERSION_1_0;
         }
