@@ -3596,4 +3596,40 @@ public class AssertionTests extends XercesAbstractTestCase {
 		}), errors);
 	}
 
+	// every assertion is evaluated with its own namespaces, also when checking the enumerations of a schema
+	public void testAssert192() {
+		String xmlfile = fDataDir+"/assertions/xpath_context/context_valid.xml";
+		String schemapath = fDataDir+"/assertions/xpath_context/context.xsd";
+		try {
+			Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+			Validator v = s.newValidator();
+			v.setErrorHandler(this);
+			v.validate(new StreamSource(xmlfile));
+			assertNull(fErrSysId);
+			assertNull(fFatErrSysId);
+		} catch(Exception ex) {
+			ex.printStackTrace();
+			assertTrue(false);
+		}
+	}
+
+	// a value that isn't valid for its type doesn't stop the validation
+	public void testAssert193() throws Exception {
+		String xmlfile = fDataDir+"/assertions/xpath_context/context_invalid.xml";
+		String schemapath = fDataDir+"/assertions/xpath_context/context.xsd";
+		Schema s = fSchemaFactory.newSchema(new StreamSource(schemapath));
+		Validator v = s.newValidator();
+		v.setErrorHandler(this);
+		v.validate(new StreamSource(xmlfile));
+		assertNull(fFatErrSysId);
+		List expectedMsgList = new ArrayList();
+		FailureMesgFragments mesgFragments = new FailureMesgFragments();
+		mesgFragments.setMessageFragment("cvc-datatype-valid.1.2.1: 'four' is not a valid value for 'integer'");
+		expectedMsgList.add(mesgFragments);
+		mesgFragments = new FailureMesgFragments();
+		mesgFragments.setMessageFragment("cvc-datatype-valid.1.2.1: 'three' is not a valid value for 'integer'");
+		expectedMsgList.add(mesgFragments);
+		assertTrue(areErrorMessagesConsistent(expectedMsgList));
+	}
+
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns="http://xerces.apache.org/tests/xpath-context" positive="four">
+    <small>1</small>
+    <durations>PT1S PT2M</durations>
+    <positive>three</positive>
+</root>
