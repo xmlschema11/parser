@@ -28,8 +28,8 @@ public interface XPathAtomicValue {
 
     /**
      * The value, as written in the document. It may not be valid for its
-     * type: the evaluation must fail then, even if the expression doesn't
-     * use the value.
+     * type: Xerces reports that on its own, whatever the result of the
+     * evaluation.
      */
     String getLexicalValue();
 

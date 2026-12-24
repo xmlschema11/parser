@@ -99,12 +99,21 @@ public final class EclipseXPathProcessor implements XPathProcessor {
         return new Expression(xpath, context);
     }
 
-    private static ResultSequence newSequence(List<XPathAtomicValue> values) {
+    private static ResultSequence newSequence(List<XPathAtomicValue> values) throws XPathException {
         ResultSequence sequence = ResultSequenceFactory.create_new();
         for (Iterator<XPathAtomicValue> iter = values.iterator(); iter.hasNext(); ) {
             XPathAtomicValue value = iter.next();
-            AnyType item = SchemaTypeValueFactory.newSchemaTypeValue(XPath20TypeHelper.getXSDTypeShortCode(value.getTypeDefinition()),
-                                                                     value.getLexicalValue());
+            AnyType item;
+            try {
+                item = SchemaTypeValueFactory.newSchemaTypeValue(XPath20TypeHelper.getXSDTypeShortCode(value.getTypeDefinition()),
+                                                                 value.getLexicalValue());
+            }
+            catch (RuntimeException ex) {
+                item = null;
+            }
+            if (item == null) {
+                throw new XPathException("FORG0001", "'" + value.getLexicalValue() + "' is not a valid value of its type");
+            }
             NamespaceContext namespaceContext = value.getNamespaceContext();
             if (item instanceof QName && namespaceContext != null) {
                 // otherwise the engine would resolve the prefix with the namespaces of the expression
