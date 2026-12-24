@@ -583,7 +583,7 @@ Authors:
         <arg value="-Xdoclint:none"/>
     </javadoc>
     <mkdir dir='${build.dir}/docs/javadocs/xs'/>
-    <javadoc packagenames='org.apache.xerces.xs, org.apache.xerces.xs.datatypes'
+    <javadoc packagenames='org.apache.xerces.xs, org.apache.xerces.xs.datatypes, org.apache.xerces.xs.xpath'
       locale='en_US'
       sourcepath='${build.src}' destdir='${build.dir}/docs/javadocs/xs'
       author='true' version='true'

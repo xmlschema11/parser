@@ -17,14 +17,10 @@
 
 package org.apache.xerces.impl.xs.traversers;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.apache.xerces.impl.Constants;
 import org.apache.xerces.impl.dv.XSSimpleType;
 import org.apache.xerces.impl.xpath.XPath20;
 import org.apache.xerces.impl.xpath.XPathException;
-import org.apache.xerces.impl.xs.AbstractXPath2EngineImpl;
 import org.apache.xerces.impl.xs.SchemaGrammar;
 import org.apache.xerces.impl.xs.SchemaSymbols;
 import org.apache.xerces.impl.xs.XSAnnotationImpl;
@@ -34,19 +30,15 @@ import org.apache.xerces.impl.xs.alternative.Test;
 import org.apache.xerces.impl.xs.alternative.XSTypeAlternativeImpl;
 import org.apache.xerces.impl.xs.util.XS11TypeHelper;
 import org.apache.xerces.impl.xs.util.XSObjectListImpl;
+import org.apache.xerces.impl.xs.xpath.XPathStaticContextImpl;
 import org.apache.xerces.util.DOMUtil;
 import org.apache.xerces.util.NamespaceSupport;
 import org.apache.xerces.util.XMLSymbols;
 import org.apache.xerces.xni.QName;
 import org.apache.xerces.xs.XSObjectList;
 import org.apache.xerces.xs.XSTypeDefinition;
-import org.eclipse.wst.xml.xpath2.processor.JFlexCupParser;
-import org.eclipse.wst.xml.xpath2.processor.StaticChecker;
-import org.eclipse.wst.xml.xpath2.processor.StaticError;
-import org.eclipse.wst.xml.xpath2.processor.StaticNameResolver;
-import org.eclipse.wst.xml.xpath2.processor.XPathParser;
-import org.eclipse.wst.xml.xpath2.processor.XPathParserException;
-import org.eclipse.wst.xml.xpath2.processor.ast.XPath;
+import org.apache.xerces.xs.xpath.XPathExpression;
+import org.apache.xerces.xs.xpath.XPathProcessor;
 import org.w3c.dom.Element;
 
 /**
@@ -72,6 +64,7 @@ class XSDTypeAlternativeTraverser extends XSDAbstractTraverser {
     private static final XSSimpleType fErrorType;    
     private boolean fIsFullXPathModeForCTA;
     private String[] fctaXPathModes = {"cta-subset", "cta-full"};
+    private static final String XPATH_SYNTAX_ERROR = "XPST0003";
     
     static {
         SchemaGrammar grammar = SchemaGrammar.getS4SGrammar(Constants.SCHEMA_VERSION_1_1);
@@ -197,54 +190,6 @@ class XSDTypeAlternativeTraverser extends XSDAbstractTraverser {
         // create type alternative component
         XSTypeAlternativeImpl typeAlternative = new XSTypeAlternativeImpl(element.fName, alternativeType, annotations);
 
-        // now look for other optional attributes like test and xpathDefaultNamespace
-        if (testStr != null) {
-            Test testExpr = null;
-            try {
-                if (fIsFullXPathModeForCTA) {
-                    // if full XPath 2.0 support is enabled for CTA, use Eclipse XPath 2.0 engine for XPath evaluation
-                    XPathParser xpp = new JFlexCupParser();
-                    XPath xp = xpp.parse("boolean(" + testStr + ")", true);
-                    Map eclipseXpathParams = new HashMap();
-                    eclipseXpathParams.put(Constants.XPATH2_NAMESPACE_CONTEXT, schemaDoc.fNamespaceSupport);
-                    AbstractXPath2EngineImpl abstractXpathEngineImpl = new AbstractXPath2EngineImpl();
-                    StaticChecker name_check = new StaticNameResolver(abstractXpathEngineImpl.initXPath2DynamicContext(null, null, 
-                                                                                                                  eclipseXpathParams));
-                    name_check.check(xp);
-                    testExpr = new Test(xp, testStr, typeAlternative, schemaDoc.fNamespaceSupport);
-                }
-                else {
-                    // if XPath subset is enabled for CTA (this is also the default option), use Xerces native XPath parser for CTA
-                    testExpr = new Test(new XPath20(testStr, fSymbolTable, new NamespaceSupport(schemaDoc.fNamespaceSupport)), 
-                                                                                                typeAlternative, 
-                                                                                                new NamespaceSupport(schemaDoc.fNamespaceSupport));
-                }
-            }
-            catch (XPathException e) {
-                // if XPath expression couldn't compile, create a "test" without an expression
-                testExpr = new Test((XPath20) null, typeAlternative, new NamespaceSupport(schemaDoc.fNamespaceSupport));
-                reportSchemaError("c-cta-xpath", new Object[] {testStr, fctaXPathModes[0]}, altElement);                
-            }
-            catch(XPathParserException ex) {
-                // XPath parser exception. create a "test" without an expression.
-                testExpr = new Test((XPath20) null, typeAlternative, new NamespaceSupport(schemaDoc.fNamespaceSupport));
-                if (SchemaSymbols.XS11_XPATHEXPR_COMPILE_WRN_MESG_1.equals(ex.getMessage())) {               
-                    fSchemaHandler.reportSchemaWarning("c-cta-xpath-b", new Object[] {testStr, fctaXPathModes[1]}, altElement);
-                }
-                else {
-                    reportSchemaError("c-cta-xpath", new Object[] {testStr, fctaXPathModes[1]}, altElement);
-                }
-            } catch (StaticError serr) {
-                // if XPath expression couldn't compile, and there's a static error in XPath expression, create a "test" without an expression
-                testExpr = new Test((XPath20) null, typeAlternative, new NamespaceSupport(schemaDoc.fNamespaceSupport));
-                reportSchemaError("c-cta-xpath-serr", new Object[] {testStr, fctaXPathModes[1], serr.code()}, altElement);
-            }            
-            typeAlternative.setTest(testExpr);
-        }
-        else {
-            typeAlternative.setNamespaceContext(new NamespaceSupport(schemaDoc.fNamespaceSupport)); 
-        }
-        
         // REVISIT : is using Document.getDocumentURI() correct to retrieve base URI in every case, for type alternatives?
         String baseURI = fSchemaHandler.getDocumentURI(altElement);
         if (baseURI != null) {
@@ -266,6 +211,56 @@ class XSDTypeAlternativeTraverser extends XSDAbstractTraverser {
         if (xpathDefaultNS != null) {
             //set the xpathDefaultNamespace attribute value
             typeAlternative.setXPathDefauleNamespace(xpathDefaultNS);
+        }
+        
+        // now look for the optional test attribute: it is compiled with the base URI and the xpathDefaultNamespace
+        if (testStr != null) {
+            Test testExpr = null;
+            try {
+                if (fIsFullXPathModeForCTA) {
+                    // if full XPath 2.0 support is enabled for CTA, use the XPath processor for XPath evaluation
+                    XPathProcessor xpathProcessor = fSchemaHandler.getXPathProcessor(testStr, altElement);
+                    if (xpathProcessor != null) {
+                        XPathExpression xp = xpathProcessor.compile(testStr, new XPathStaticContextImpl(schemaDoc.fNamespaceSupport, 
+                                                                                                    xpathDefaultNS, baseURI, false));
+                        testExpr = new Test(xp, testStr, typeAlternative, new NamespaceSupport(schemaDoc.fNamespaceSupport));
+                    }
+                    else {
+                        // there's no XPath processor: create a "test" without an expression
+                        testExpr = new Test((XPath20) null, typeAlternative, new NamespaceSupport(schemaDoc.fNamespaceSupport));
+                    }
+                }
+                else {
+                    // if XPath subset is enabled for CTA (this is also the default option), use Xerces native XPath parser for CTA
+                    testExpr = new Test(new XPath20(testStr, fSymbolTable, new NamespaceSupport(schemaDoc.fNamespaceSupport)), 
+                                                                                                typeAlternative, 
+                                                                                                new NamespaceSupport(schemaDoc.fNamespaceSupport));
+                }
+            }
+            catch (XPathException e) {
+                // if XPath expression couldn't compile, create a "test" without an expression
+                testExpr = new Test((XPath20) null, typeAlternative, new NamespaceSupport(schemaDoc.fNamespaceSupport));
+                reportSchemaError("c-cta-xpath", new Object[] {testStr, fctaXPathModes[0]}, altElement);                
+            }
+            catch(org.apache.xerces.xs.xpath.XPathException ex) {
+                // the XPath processor couldn't compile the XPath expression. create a "test" without an expression.
+                testExpr = new Test((XPath20) null, typeAlternative, new NamespaceSupport(schemaDoc.fNamespaceSupport));
+                String code = ex.getCode();
+                if (org.apache.xerces.xs.xpath.XPathException.NO_DOCUMENT_NODE.equals(code)) {               
+                    fSchemaHandler.reportSchemaWarning("c-cta-xpath-b", new Object[] {testStr, fctaXPathModes[1]}, altElement);
+                }
+                else if (code == null || XPATH_SYNTAX_ERROR.equals(code)) {
+                    reportSchemaError("c-cta-xpath", new Object[] {testStr, fctaXPathModes[1]}, altElement);
+                }
+                else {
+                    // there's another static error in XPath expression
+                    reportSchemaError("c-cta-xpath-serr", new Object[] {testStr, fctaXPathModes[1], code}, altElement);
+                }
+            }            
+            typeAlternative.setTest(testExpr);
+        }
+        else {
+            typeAlternative.setNamespaceContext(new NamespaceSupport(schemaDoc.fNamespaceSupport)); 
         }
         
         grammar.addTypeAlternative(element, typeAlternative);

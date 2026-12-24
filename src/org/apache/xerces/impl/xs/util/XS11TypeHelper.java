@@ -40,9 +40,6 @@ import org.apache.xerces.xs.XSMultiValueFacet;
 import org.apache.xerces.xs.XSObjectList;
 import org.apache.xerces.xs.XSSimpleTypeDefinition;
 import org.apache.xerces.xs.XSTypeDefinition;
-import org.eclipse.wst.xml.xpath2.processor.ResultSequence;
-import org.eclipse.wst.xml.xpath2.processor.ResultSequenceFactory;
-import org.eclipse.wst.xml.xpath2.processor.internal.types.AnyType;
 
 /**
  * Class defining utility/helper methods to support XML Schema 1.1 implementation.
@@ -143,6 +140,18 @@ public class XS11TypeHelper {
      */
     public static boolean isStrValueValidForASimpleType(String value, XSSimpleType simplType, short schemaVersion, NamespaceContext namespaceContext) {
         
+        return isStrValueValidForASimpleType(value, simplType, schemaVersion, namespaceContext, true);
+        
+    } // isStrValueValidForASimpleType
+    
+    
+    /*
+     * Determine if a string value is valid with a given simpleType definition, with or without the checks that need
+     * the document (like the declaration of the entity that an xs:ENTITY value names).
+     */
+    public static boolean isStrValueValidForASimpleType(String value, XSSimpleType simplType, short schemaVersion, NamespaceContext namespaceContext,
+                                                        boolean isDocumentChecked) {
+        
         boolean isStrValueValid = true;
         
         try {
@@ -151,6 +160,7 @@ public class XS11TypeHelper {
             ValidationState validationState = new ValidationState();
             validationState.setTypeValidatorHelper(TypeValidatorHelper.getInstance(schemaVersion));
             validationState.setNamespaceSupport(namespaceContext);
+            validationState.setExtraChecking(isDocumentChecked);
             
             // attempt to validate the "string value" with a simpleType definition
             simplType.validate(value, validationState, validatedInfo);
@@ -316,22 +326,6 @@ public class XS11TypeHelper {
         }        
         return isSpecialSimpleType;        
     } // isSpecialSimpleType
-    
-    
-    /*
-     * Construct an Eclipse XPath2 "result sequence" given a list of XDM items as input.
-     */
-    public static ResultSequence getXPath2ResultSequence(List xdmItems) {
-        
-        ResultSequence xpath2Seq = ResultSequenceFactory.create_new();
-        
-        for (Iterator iter = xdmItems.iterator(); iter.hasNext(); ) {
-            xpath2Seq.add((AnyType) iter.next()); 
-        }
-        
-        return xpath2Seq;
-        
-    } // getXPath2ResultSequence
     
     
     /*

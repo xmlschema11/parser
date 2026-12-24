@@ -107,6 +107,19 @@ v.validate(instanceDocument);
   	   (for XSD 1.1 assertions, and optionally for CTAs), Xerces-J uses an <jump href="https://www.eclipse.org/webtools">XPath 2.0 engine</jump>.
   	   Xerces-J does bundle along an XPath 2.0 engine jar for these features (that requires JDK 1.4 or later).
   	   </p>
+  	   <p>Another XPath processor (XPath 2.0 or later) can be used instead: Xerces-J only knows the interface
+  	   <code>org.apache.xerces.xs.xpath.XPathProcessor</code>. An implementation is found with
+  	   <code>java.util.ServiceLoader</code>, that is when its jar lists it in the file
+  	   <code>META-INF/services/org.apache.xerces.xs.xpath.XPathProcessor</code>. When more than one implementation is found,
+  	   the system property <code>org.apache.xerces.xs.xpath.XPathProcessor</code> must be set to the name of the class to use.
+  	   A processor can also be set, as an object, with the property
+  	   <code>http://apache.org/xml/properties/validation/schema/xpath-processor</code> of a schema factory, of a validator
+  	   or of a parser: it comes before the ones found in the other ways. Reading that property from a schema factory tells
+  	   which processor it uses, and so which XPath version (see <code>XPathProcessor.getXPathVersion()</code>).
+  	   When no implementation is found, Xerces-J uses the XPath 2.0 engine described above, if its jar is in the class path:
+  	   otherwise the schemas with assertions, or with CTAs that need the full XPath 2.0 support, are reported as not valid,
+  	   and the other schemas work as usual. This interface is new, and it may still change.
+  	   </p>
   	   <p>
   	      We would like to acknowledge, work of following people for the XPath 2.0 support that comes with Xerces's
   	      XML Schema 1.1 processor: Andrea Bittau (responsible for the original design and implementation, of XPath 2.0

@@ -19,6 +19,7 @@ package org.apache.xerces.parsers;
 
 import org.apache.xerces.impl.Constants;
 import org.apache.xerces.impl.xs.XMLSchemaValidator;
+import org.apache.xerces.impl.xs.XPathProcessorFinder;
 import org.apache.xerces.impl.xs.XSMessageFormatter;
 import org.apache.xerces.util.SymbolTable;
 import org.apache.xerces.xni.grammars.XMLGrammarPool;
@@ -165,6 +166,10 @@ public class StandardParserConfiguration
     /** Property identifier: Schema DV Factory */
     protected static final String SCHEMA_DV_FACTORY = 
         Constants.XERCES_PROPERTY_PREFIX + Constants.SCHEMA_DV_FACTORY_PROPERTY;
+
+    /** Property identifier: XPath processor. */
+    protected static final String XPATH_PROCESSOR = 
+        Constants.XERCES_PROPERTY_PREFIX + Constants.XPATH_PROCESSOR_PROPERTY;
     
     //
     // Data
@@ -282,6 +287,7 @@ public class StandardParserConfiguration
             ROOT_TYPE_DEF,
             ROOT_ELEMENT_DECL,
             SCHEMA_DV_FACTORY,
+            XPATH_PROCESSOR,
         };
         
         addRecognizedProperties(recognizedProperties);
@@ -377,6 +383,14 @@ public class StandardParserConfiguration
         super.checkFeature(featureId);
 
     } // checkFeature(String)
+
+    public void setProperty(String propertyId, Object value)
+        throws XMLConfigurationException {
+        if (XPATH_PROCESSOR.equals(propertyId)) {
+            XPathProcessorFinder.checkProperty(propertyId, value);
+        }
+        super.setProperty(propertyId, value);
+    } // setProperty(String,Object)
 
     /**
      * Check a property. If the property is know and supported, this method

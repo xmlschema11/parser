@@ -44,7 +44,6 @@ import org.apache.xerces.impl.xs.util.ShortListImpl;
 import org.apache.xerces.impl.xs.util.StringListImpl;
 import org.apache.xerces.impl.xs.util.XS11TypeHelper;
 import org.apache.xerces.impl.xs.util.XSObjectListImpl;
-import org.apache.xerces.util.NamespaceSupport;
 import org.apache.xerces.util.XML11Char;
 import org.apache.xerces.util.XMLChar;
 import org.apache.xerces.xni.NamespaceContext;
@@ -959,7 +958,6 @@ public class XSSimpleTypeDecl implements XSSimpleType, TypeInfo {
                         boolean isTypeDerivedFromUnion = ((XSSimpleType) this.getBaseType()).
                                                                                     getVariety() == XSSimpleType.VARIETY_UNION;
                         Map assertProcessorParams = new HashMap();                        
-                        assertProcessorParams.put(Constants.XPATH2_NAMESPACE_CONTEXT, new NamespaceSupport());
                         XMLAssertXPath2EngineImpl fAssertionProcessor = new XMLAssertXPath2EngineImpl(assertProcessorParams);
                         fAssertionProcessor.initXPathProcessor();
                         
@@ -1031,8 +1029,7 @@ public class XSSimpleTypeDecl implements XSSimpleType, TypeInfo {
                                                      int noOfAsserts = assertVector.size();
                                                      int noOfAssertSuccesses = 0;
                                                      for (int idx1 = 0; idx1 < assertVector.size(); idx1++) {                                                         
-                                                         fAssertionProcessor.setXDMTypedValueOf$valueForSTVarietyAtomic(listItemStrValue, fAssertionProcessor.getXercesXSDTypeCodeFor$value((XSTypeDefinition)xsSimpleTypeDecl), 
-                                                                                                                        fAssertionProcessor.getDynamicContext());                                               
+                                                         fAssertionProcessor.setXDMTypedValueOf$valueForSTVarietyAtomic(listItemStrValue, xsSimpleTypeDecl);
                                                          AssertionError assertError = fAssertionProcessor.evaluateOneAssertion(elemQname, (XSAssertImpl)assertVector.get(idx1), listItemStrValue, false, true);
                                                          if (assertError == null) {
                                                             noOfAssertSuccesses++;

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="boolean" type="booleanOrX" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="date" type="dateOrX" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="name" type="nameOrX" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="entity" type="entityOrX" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+            <xs:attribute name="a" type="booleanOrX"/>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="booleanOrX">
+        <xs:union memberTypes="anyBoolean x"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="dateOrX">
+        <xs:union memberTypes="anyDate x"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="nameOrX">
+        <xs:union memberTypes="anyName x"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="entityOrX">
+        <xs:union memberTypes="anyEntity x"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="anyBoolean">
+        <xs:restriction base="xs:boolean">
+            <xs:assertion test="true()"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="anyDate">
+        <xs:restriction base="xs:date">
+            <xs:assertion test="true()"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="anyName">
+        <xs:restriction base="xs:NCName">
+            <xs:assertion test="true()"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="anyEntity">
+        <xs:restriction base="xs:ENTITY">
+            <xs:assertion test="true()"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="x">
+        <xs:restriction base="xs:string">
+            <xs:assertion test="$value = 'x'"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>

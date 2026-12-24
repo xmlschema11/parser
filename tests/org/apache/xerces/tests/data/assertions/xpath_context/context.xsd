@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:t="http://xerces.apache.org/tests/xpath-context"
+           targetNamespace="http://xerces.apache.org/tests/xpath-context"
+           elementFormDefault="qualified">
+
+    <!-- the assertion of the base type uses a prefix, and the derived type has enumerations -->
+    <xs:simpleType name="positive">
+        <xs:restriction base="xs:integer">
+            <xs:assertion test="$value gt xs:integer(0)"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="small">
+        <xs:restriction base="t:positive">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- the items of a list have the type of the items -->
+    <xs:simpleType name="durations">
+        <xs:list itemType="xs:dayTimeDuration"/>
+    </xs:simpleType>
+    <xs:simpleType name="typedDurations">
+        <xs:restriction base="t:durations">
+            <xs:assertion test="every $d in $value satisfies $d instance of xs:dayTimeDuration"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- the values of the types added by XML Schema 1.1 have those types -->
+    <xs:simpleType name="stamp">
+        <xs:restriction base="xs:dateTimeStamp">
+            <xs:assertion test="$value instance of xs:dateTimeStamp"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:element name="root">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="small" type="t:small"/>
+                <xs:element name="durations" type="t:typedDurations"/>
+                <xs:element name="positive" type="t:positive" minOccurs="0"/>
+                <xs:element name="stamp" type="t:stamp" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="positive" type="t:positive"/>
+            <xs:assert test="count(small) = 1" xpathDefaultNamespace="##targetNamespace"/>
+            <!-- the default namespace of the assertion above isn't the one of this assertion -->
+            <xs:assert test="count(small) = 0 and count(t:small) = 1"/>
+            <!-- the base URI is the one of the schema document -->
+            <xs:assert test="ends-with(string(static-base-uri()), '/context.xsd')"/>
+            <!-- the test can be a sequence -->
+            <xs:assert test="t:small, t:durations"/>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>

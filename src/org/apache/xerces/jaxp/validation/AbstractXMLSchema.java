@@ -23,6 +23,8 @@ import javax.xml.validation.Schema;
 import javax.xml.validation.Validator;
 import javax.xml.validation.ValidatorHandler;
 
+import org.apache.xerces.xs.xpath.XPathProcessor;
+
 /**
  * <p>Abstract implementation of Schema for W3C XML Schemas.</p>
  * 
@@ -39,6 +41,8 @@ abstract class AbstractXMLSchema extends Schema implements
     private final HashMap fFeatures;
 
     private final String fXSDVersion;
+    
+    private XPathProcessor fXPathProcessor;
     
     public AbstractXMLSchema(String xsdVersion) {
         fFeatures = new HashMap();
@@ -83,12 +87,20 @@ abstract class AbstractXMLSchema extends Schema implements
     	return fXSDVersion;
     }
     
+    public final XPathProcessor getXPathProcessor() {
+        return fXPathProcessor;
+    }
+    
     /*
      * Other methods
      */
     
     final void setFeature(String featureId, boolean state) {
         fFeatures.put(featureId, state ? Boolean.TRUE : Boolean.FALSE);
+    }
+    
+    final void setXPathProcessor(XPathProcessor xpathProcessor) {
+        fXPathProcessor = xpathProcessor;
     }
     
 } // AbstractXMLSchema

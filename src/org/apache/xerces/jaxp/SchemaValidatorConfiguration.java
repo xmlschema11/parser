@@ -25,6 +25,7 @@ import org.apache.xerces.jaxp.validation.XSGrammarPoolContainer;
 import org.apache.xerces.xni.grammars.XMLGrammarPool;
 import org.apache.xerces.xni.parser.XMLComponentManager;
 import org.apache.xerces.xni.parser.XMLConfigurationException;
+import org.apache.xerces.xs.xpath.XPathProcessor;
 
 /**
  * <p>Parser configuration for Xerces' XMLSchemaValidator.</p>
@@ -65,6 +66,10 @@ final class SchemaValidatorConfiguration implements XMLComponentManager {
     private static final String XMLGRAMMAR_POOL =
         Constants.XERCES_PROPERTY_PREFIX + Constants.XMLGRAMMAR_POOL_PROPERTY;
     
+    /** Property identifier: XPath processor. */
+    private static final String XPATH_PROCESSOR =
+        Constants.XERCES_PROPERTY_PREFIX + Constants.XPATH_PROCESSOR_PROPERTY;
+    
     //
     // Data
     //
@@ -84,12 +89,16 @@ final class SchemaValidatorConfiguration implements XMLComponentManager {
     /** Validation manager. */
     private final ValidationManager fValidationManager;
     
+    /** The XPath processor of the schema factory. */
+    private final XPathProcessor fXPathProcessor;
+    
     public SchemaValidatorConfiguration(XMLComponentManager parentManager, 
             XSGrammarPoolContainer grammarContainer, ValidationManager validationManager) {
         fParentComponentManager = parentManager;
         fGrammarPool = grammarContainer.getGrammarPool();
         fUseGrammarPoolOnly = grammarContainer.isFullyComposed();
         fValidationManager = validationManager;
+        fXPathProcessor = grammarContainer.getXPathProcessor();
         // add schema message formatter to error reporter
         try {
             XMLErrorReporter errorReporter = (XMLErrorReporter) fParentComponentManager.getProperty(ERROR_REPORTER);
@@ -146,6 +155,15 @@ final class SchemaValidatorConfiguration implements XMLComponentManager {
         }
         else if (VALIDATION_MANAGER.equals(propertyId)) {
             return fValidationManager;
+        }
+        else if (XPATH_PROCESSOR.equals(propertyId) && fXPathProcessor != null) {
+            Object xpathProcessor = null;
+            try {
+                xpathProcessor = fParentComponentManager.getProperty(propertyId);
+            }
+            catch (XMLConfigurationException exc) {}
+            // the one of the parser comes first
+            return xpathProcessor != null ? xpathProcessor : fXPathProcessor;
         }
         return fParentComponentManager.getProperty(propertyId);
     }

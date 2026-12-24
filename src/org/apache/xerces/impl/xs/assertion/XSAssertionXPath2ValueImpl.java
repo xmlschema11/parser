@@ -26,8 +26,8 @@ import org.apache.xerces.impl.Constants;
 import org.apache.xerces.impl.dv.XSSimpleType;
 import org.apache.xerces.impl.xs.SchemaSymbols;
 import org.apache.xerces.impl.xs.util.XS11TypeHelper;
+import org.apache.xerces.impl.xs.xpath.XPathAtomicValueImpl;
 import org.apache.xerces.util.XMLChar;
-import org.apache.xerces.util.XMLSymbols;
 import org.apache.xerces.xni.NamespaceContext;
 import org.apache.xerces.xs.ElementPSVI;
 import org.apache.xerces.xs.XSComplexTypeDefinition;
@@ -35,11 +35,7 @@ import org.apache.xerces.xs.XSConstants;
 import org.apache.xerces.xs.XSObjectList;
 import org.apache.xerces.xs.XSSimpleTypeDefinition;
 import org.apache.xerces.xs.XSTypeDefinition;
-import org.eclipse.wst.xml.xpath2.processor.DynamicContext;
-import org.eclipse.wst.xml.xpath2.processor.XPath20TypeHelper;
-import org.eclipse.wst.xml.xpath2.processor.internal.types.AnyAtomicType;
-import org.eclipse.wst.xml.xpath2.processor.internal.types.AnyType;
-import org.eclipse.wst.xml.xpath2.processor.internal.types.SchemaTypeValueFactory;
+import org.apache.xerces.xs.xpath.XPathAtomicValue;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -59,6 +55,9 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
     
     // reference of root node of assert tree
     private Element fRootNodeOfAssertTree = null;
+    
+    // the items of XPath 2.0 context variable $value
+    private List<XPathAtomicValue> fXDMValueOf$value = new ArrayList<XPathAtomicValue>();
 
     /*
      * Determine "string value" of XPath 2.0 context variable $value.
@@ -122,56 +121,47 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
      * This method delegates to other methods of interface XSAssertionXPath2Value to carry some of it's tasks.
      */
     public void setXDMTypedValueOf$value(Element rootNodeOfAssertTree, String value, XSSimpleTypeDefinition listOrUnionType, 
-                                         XSTypeDefinition attrType, boolean isTypeDerivedFromList, 
-                                         DynamicContext xpath2DynamicContext) throws Exception {
-        
-        // xsd type short code initializer
-        short xsdTypecode = -100;
+                                         XSTypeDefinition attrType, boolean isTypeDerivedFromList) throws Exception {
         
         if (listOrUnionType != null) {
             if (isTypeDerivedFromList || listOrUnionType.getVariety() == XSSimpleTypeDefinition.VARIETY_LIST) {
                 // $value is a sequence of atomic values (with type annotation xs:anyAtomicType*).
                 // tokenize the list value by a sequence of white spaces.
                 StringTokenizer listStrTokens = new StringTokenizer(value, " \n\t\r");
-                List xdmItemList = new ArrayList();
+                List<XPathAtomicValue> xdmItemList = new ArrayList<XPathAtomicValue>();
                 NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
                 while (listStrTokens.hasMoreTokens()) {
                     String itemValue = listStrTokens.nextToken();
                     if (listOrUnionType.getItemType() != null) {
-                       xdmItemList.add(newXDMValue((listOrUnionType.getItemType()).getBuiltInKind(), itemValue, instanceNamespaceContext));
+                       xdmItemList.add(newXDMValue(listOrUnionType.getItemType(), itemValue, instanceNamespaceContext));
                     }
                     else {
-                       xdmItemList.add(newXDMValue(listOrUnionType.getBuiltInKind(), itemValue, instanceNamespaceContext));
+                       xdmItemList.add(newXDMValue(listOrUnionType, itemValue, instanceNamespaceContext));
                     }
                 }
-                xpath2DynamicContext.set_variable(new org.eclipse.wst.xml.xpath2.processor.internal.types.QName("value"), 
-                                                  XS11TypeHelper.getXPath2ResultSequence(xdmItemList));                
+                setXDMValueOf$value(xdmItemList);
             }
             else {
-               xsdTypecode = getXercesXSDTypeCodeFor$value(listOrUnionType);
-               setXDMTypedValueOf$valueForSTVarietyAtomic(value, xsdTypecode, xpath2DynamicContext);
+               setXDMTypedValueOf$valueForSTVarietyAtomic(value, listOrUnionType);
             }
         }
         else {
            if (attrType != null) {
               // is value of an attribute
-              xsdTypecode = getXercesXSDTypeCodeFor$value(attrType);
-              setXDMTypedValueOf$valueForSTVarietyAtomic(value, xsdTypecode, xpath2DynamicContext);
+              setXDMTypedValueOf$valueForSTVarietyAtomic(value, attrType);
            }
            else {
               // is "simple type" value of an element
               XSTypeDefinition typeDef = ((PSVIElementNSImpl) rootNodeOfAssertTree).getTypeDefinition();
               if (typeDef instanceof XSComplexTypeDefinition && ((XSComplexTypeDefinition) typeDef).getSimpleType() != null) {
-                  setXDMValueOf$valueForCTWithSimpleContent(value, (XSComplexTypeDefinition) typeDef, xpath2DynamicContext);
+                  setXDMValueOf$valueForCTWithSimpleContent(value, (XSComplexTypeDefinition) typeDef);
               }
               else if (typeDef instanceof XSComplexTypeDefinition && ((XSComplexTypeDefinition) typeDef).getSimpleType() == null) {
                   // set xpath context variable $value to an empty sequence
-                  xpath2DynamicContext.set_variable(new org.eclipse.wst.xml.xpath2.processor.internal.types.QName("value"), 
-                                                    XS11TypeHelper.getXPath2ResultSequence(new ArrayList())); 
+                  setXDMValueOf$value(new ArrayList<XPathAtomicValue>()); 
               }
               else {
-                  xsdTypecode = getXercesXSDTypeCodeFor$value(typeDef);
-                  setXDMTypedValueOf$valueForSTVarietyAtomic(value, xsdTypecode, xpath2DynamicContext);
+                  setXDMTypedValueOf$valueForSTVarietyAtomic(value, typeDef);
               }
            }
         }
@@ -183,10 +173,10 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
      * Given a string value, this method sets an XPath 2.0 typed value for variable "$value" in XPath dynamic context, 
      * when the value is for simpleType variety atomic. 
      */
-    public void setXDMTypedValueOf$valueForSTVarietyAtomic(String value, short xsdTypecode, DynamicContext xpath2DynamicContext) {
-        AnyType eclipsePathType = newXDMValue(xsdTypecode, value, getInstanceNamespaceContext());
-        xpath2DynamicContext.set_variable(new org.eclipse.wst.xml.xpath2.processor.internal.types.QName("value"), 
-                                          (AnyAtomicType) eclipsePathType);
+    public void setXDMTypedValueOf$valueForSTVarietyAtomic(String value, XSTypeDefinition type) {
+        List<XPathAtomicValue> xdmItemList = new ArrayList<XPathAtomicValue>();
+        xdmItemList.add(newXDMValue(type, value, getInstanceNamespaceContext()));
+        setXDMValueOf$value(xdmItemList);
     } // setXDMTypedValueOf$valueForSTVarietyAtomic
     
     
@@ -195,12 +185,11 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
      * when the value is for simpleType variety list. 
      */
     public void setXDMTypedValueOf$valueForSTVarietyList(Element rootNodeOfAssertTree, String listStrValue, 
-                                                         XSSimpleTypeDefinition itemType, boolean isTypeDerivedFromList, 
-                                                         DynamicContext xpath2DynamicContext) throws Exception {
+                                                         XSSimpleTypeDefinition itemType, boolean isTypeDerivedFromList) throws Exception {
         
        if (itemType.getVariety() == XSSimpleTypeDefinition.VARIETY_UNION) {
            // itemType of xs:list has variety 'union'
-           List xdmItemList = new ArrayList();
+           List<XPathAtomicValue> xdmItemList = new ArrayList<XPathAtomicValue>();
            XSObjectList memberTypes = itemType.getMemberTypes();
            NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
            // tokenize the list value by a sequence of white spaces
@@ -209,13 +198,12 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
                String itemValue = values.nextToken();
                XSSimpleTypeDefinition listItemTypeForUnion = getActualXDMItemTypeForSTVarietyUnion(memberTypes, itemValue, 
                                                                                                    instanceNamespaceContext);
-               xdmItemList.add(newXDMValue(listItemTypeForUnion.getBuiltInKind(), itemValue, instanceNamespaceContext));
+               xdmItemList.add(newXDMValue(listItemTypeForUnion, itemValue, instanceNamespaceContext));
            }
-           xpath2DynamicContext.set_variable(new org.eclipse.wst.xml.xpath2.processor.internal.types.QName("value"), 
-                                             XS11TypeHelper.getXPath2ResultSequence(xdmItemList));
+           setXDMValueOf$value(xdmItemList);
        } 
        else {
-          setXDMTypedValueOf$value(rootNodeOfAssertTree, listStrValue, itemType, null, isTypeDerivedFromList, xpath2DynamicContext); 
+          setXDMTypedValueOf$value(rootNodeOfAssertTree, listStrValue, itemType, null, isTypeDerivedFromList); 
        }
 
     } // setXDMTypedValueOf$valueForSTVarietyList
@@ -225,8 +213,7 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
      * Given a string value, this method sets an XPath 2.0 typed value for variable "$value" in XPath dynamic context, 
      * when the value is for simpleType with variety union. 
      */
-    public void setXDMTypedValueOf$valueForSTVarietyUnion(String value, XSObjectList memberTypes, 
-                                                          DynamicContext xpath2DynamicContext) throws Exception {        
+    public void setXDMTypedValueOf$valueForSTVarietyUnion(String value, XSObjectList memberTypes) throws Exception {        
         // check member types of union in order to find that which member type can successfully validate the string value
         // first, and set the type annotation of XPath2 context variable $value with this member type definition.
         NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
@@ -236,11 +223,10 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
                                                              instanceNamespaceContext)) {
               if (simpleTypeDv.getVariety() == XSSimpleTypeDefinition.VARIETY_LIST) {
                   setXDMTypedValueOf$valueForSTVarietyList(fRootNodeOfAssertTree, value, simpleTypeDv, 
-                                                           ((XSSimpleTypeDefinition)simpleTypeDv.getBaseType()).getVariety() == XSSimpleTypeDefinition.VARIETY_LIST, 
-                                                           xpath2DynamicContext);
+                                                           ((XSSimpleTypeDefinition)simpleTypeDv.getBaseType()).getVariety() == XSSimpleTypeDefinition.VARIETY_LIST);
               }
               else {
-                  setXDMTypedValueOf$valueForSTVarietyAtomic(value, getXercesXSDTypeCodeFor$value(simpleTypeDv), xpath2DynamicContext);
+                  setXDMTypedValueOf$valueForSTVarietyAtomic(value, simpleTypeDv);
               }
               break;
             }            
@@ -252,8 +238,7 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
      * Given a string value, this method sets an XPath 2.0 typed value for variable "$value" in XPath dynamic context, 
      * if element has a complex type with simple content. 
      */
-    protected void setXDMValueOf$valueForCTWithSimpleContent(String value, XSComplexTypeDefinition typeDef, 
-                                                             DynamicContext xpath2DynamicContext) throws Exception {
+    protected void setXDMValueOf$valueForCTWithSimpleContent(String value, XSComplexTypeDefinition typeDef) throws Exception {
         
         XSComplexTypeDefinition cmplxTypeDef = (XSComplexTypeDefinition)typeDef;
         XSSimpleTypeDefinition complexTypeSimplContentType = cmplxTypeDef.getSimpleType();
@@ -263,7 +248,7 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
             // $value is a sequence of atomic values (with type annotation xs:anyAtomicType*). 
             // tokenize the list value by a sequence of white spaces.
             StringTokenizer values = new StringTokenizer(value, " \n\t\r");
-            List xdmItemList = new ArrayList();
+            List<XPathAtomicValue> xdmItemList = new ArrayList<XPathAtomicValue>();
             NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
             if (listItemType.getVariety() == XSSimpleTypeDefinition.VARIETY_UNION) {
                // itemType of xs:list has variety 'union'
@@ -272,20 +257,19 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
                    String itemValue = values.nextToken();
                    XSSimpleTypeDefinition listItemTypeForUnion = getActualXDMItemTypeForSTVarietyUnion(memberTypes, itemValue, 
                                                                                                        instanceNamespaceContext);
-                   xdmItemList.add(newXDMValue(listItemTypeForUnion.getBuiltInKind(), itemValue, instanceNamespaceContext));
+                   xdmItemList.add(newXDMValue(listItemTypeForUnion, itemValue, instanceNamespaceContext));
                }                                  
             }
             else {
                // every list item has a same type (the itemType of xs:list)
                while (values.hasMoreTokens()) {
                    String itemValue = values.nextToken();
-                   xdmItemList.add(newXDMValue(listItemType.getBuiltInKind(), itemValue, instanceNamespaceContext)); 
+                   xdmItemList.add(newXDMValue(listItemType, itemValue, instanceNamespaceContext)); 
                }                                  
             }
 
             // assign an XPath2 sequence to xpath context variable $value
-            xpath2DynamicContext.set_variable(new org.eclipse.wst.xml.xpath2.processor.internal.types.QName("value"), 
-                                              XS11TypeHelper.getXPath2ResultSequence(xdmItemList));
+            setXDMValueOf$value(xdmItemList);
         }
         else if (complexTypeSimplContentType.getVariety() == XSSimpleTypeDefinition.VARIETY_UNION) {
             // simple content type has variety xs:union
@@ -293,52 +277,18 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
                                                                                                      getInstanceNamespaceContext());
             if (simpleContentTypeForUnion.getVariety() == XSSimpleTypeDefinition.VARIETY_LIST) {
                 setXDMTypedValueOf$valueForSTVarietyList(fRootNodeOfAssertTree, value, simpleContentTypeForUnion, 
-                                                         ((XSSimpleTypeDefinition)simpleContentTypeForUnion.getBaseType()).getVariety() == XSSimpleTypeDefinition.VARIETY_LIST, 
-                                                         xpath2DynamicContext);
+                                                         ((XSSimpleTypeDefinition)simpleContentTypeForUnion.getBaseType()).getVariety() == XSSimpleTypeDefinition.VARIETY_LIST);
             }
             else {
-                setXDMTypedValueOf$valueForSTVarietyAtomic(value, getXercesXSDTypeCodeFor$value(simpleContentTypeForUnion), xpath2DynamicContext);
+                setXDMTypedValueOf$valueForSTVarietyAtomic(value, simpleContentTypeForUnion);
             }
         }
         else {
             // simple content type has variety atomic
-            setXDMTypedValueOf$valueForSTVarietyAtomic(value, getXercesXSDTypeCodeFor$value(cmplxTypeDef.getSimpleType()), xpath2DynamicContext);
+            setXDMTypedValueOf$valueForSTVarietyAtomic(value, cmplxTypeDef.getSimpleType());
         }
           
     } // setXDMValueOf$valueForCTWithSimpleContent
-    
-    
-    /* 
-     * Find the built-in Xerces schema 'type code' for XPath2 variable $value. This function 
-     * recursively searches the XML schema type hierarchy navigating up the base types, to 
-     * find the needed built-in type.
-     */
-    public short getXercesXSDTypeCodeFor$value(XSTypeDefinition elementType) {
-
-        if (Constants.NS_XMLSCHEMA.equals(elementType.getNamespace())) {
-            short typeCode = -100;  // xsd type short code initializer
-
-            boolean isxsd11Type = false;
-
-            // the following 'if else' clauses are written to process few special cases, 
-            // handling few of schema types within Eclipse XPath engine
-            final String elementTypeName = elementType.getName();
-            if ("dayTimeDuration".equals(elementTypeName)) {
-                typeCode = XPath20TypeHelper.DAYTIMEDURATION_DT;
-                isxsd11Type = true;
-            }
-            else if ("yearMonthDuration".equals(elementTypeName)) {
-                typeCode = XPath20TypeHelper.YEARMONTHDURATION_DT;
-                isxsd11Type = true;
-            }
-
-            return (isxsd11Type) ? typeCode : ((XSSimpleTypeDefinition) elementType).getBuiltInKind();    
-        }
-        else {
-            return getXercesXSDTypeCodeFor$value(elementType.getBaseType()); 
-        }
-
-    } // getXercesXSDTypeCodeFor$value
     
     
     /*
@@ -368,19 +318,28 @@ public class XSAssertionXPath2ValueImpl implements XSAssertionXPath2Value {
     
     
     /*
-     * Create an XDM atomic value from a string value, resolving the prefix of a QName value with the given namespace context
-     * (the XPath engine would resolve it with the namespace context of the assertion).
+     * Create an item of XPath 2.0 context variable $value from a string value. The given namespace context resolves
+     * the prefix of a QName value (otherwise the namespace context of the assertion would).
      */
-    private AnyType newXDMValue(short xsdTypecode, String value, NamespaceContext namespaceContext) {
-        AnyType xdmValue = SchemaTypeValueFactory.newSchemaTypeValue(xsdTypecode, value);
-        if (xdmValue instanceof org.eclipse.wst.xml.xpath2.processor.internal.types.QName && namespaceContext != null) {
-            org.eclipse.wst.xml.xpath2.processor.internal.types.QName qName = (org.eclipse.wst.xml.xpath2.processor.internal.types.QName) xdmValue;
-            // the namespace contexts compare the prefixes by reference
-            String prefix = qName.prefix() != null ? qName.prefix().intern() : XMLSymbols.EMPTY_STRING;
-            qName.set_namespace(namespaceContext.getURI(prefix));
-        }
-        return xdmValue;
+    private XPathAtomicValue newXDMValue(XSTypeDefinition type, String value, NamespaceContext namespaceContext) {
+        return new XPathAtomicValueImpl(value, (XSSimpleTypeDefinition) type, namespaceContext);
     } // newXDMValue
+    
+    
+    /*
+     * Set the items of XPath 2.0 context variable $value.
+     */
+    protected void setXDMValueOf$value(List<XPathAtomicValue> xdmItemList) {
+        fXDMValueOf$value = xdmItemList;
+    } // setXDMValueOf$value
+    
+    
+    /*
+     * Get the items of XPath 2.0 context variable $value.
+     */
+    protected List<XPathAtomicValue> getXDMValueOf$value() {
+        return fXDMValueOf$value;
+    } // getXDMValueOf$value
     
     
     /*

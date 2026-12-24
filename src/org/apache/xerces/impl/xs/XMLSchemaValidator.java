@@ -193,6 +193,9 @@ public class XMLSchemaValidator extends XMLSchemaValidatorBase implements XMLCom
                 fRootElementDeclQName = null;
             }
         }
+        else if (propertyId.equals(XPATH_PROCESSOR)) {
+            XPathProcessorFinder.checkProperty(propertyId, value);
+        }
         else if (propertyId.equals(XML_SCHEMA_VERSION)) {
             fSchemaLoader.setProperty(XML_SCHEMA_VERSION, value);
             fSchemaVersion = fSchemaLoader.getSchemaVersion();

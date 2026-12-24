@@ -69,6 +69,7 @@ import org.apache.xerces.xs.LSInputList;
 import org.apache.xerces.xs.StringList;
 import org.apache.xerces.xs.XSLoader;
 import org.apache.xerces.xs.XSModel;
+import org.apache.xerces.xs.xpath.XPathProcessor;
 import org.w3c.dom.DOMConfiguration;
 import org.w3c.dom.DOMError;
 import org.w3c.dom.DOMErrorHandler;
@@ -226,6 +227,10 @@ XSLoader, DOMConfiguration {
     protected static final String DATATYPE_XML_VERSION =
         Constants.XERCES_PROPERTY_PREFIX + Constants.DATATYPE_XML_VERSION_PROPERTY;
     
+    /** Property identifier: XPath processor. */
+    public static final String XPATH_PROCESSOR =
+        Constants.XERCES_PROPERTY_PREFIX + Constants.XPATH_PROCESSOR_PROPERTY;
+    
     // recognized properties
     private static final String [] RECOGNIZED_PROPERTIES = {
         ENTITY_MANAGER,
@@ -241,7 +246,8 @@ XSLoader, DOMConfiguration {
         LOCALE,
         SCHEMA_DV_FACTORY,
         XML_SCHEMA_VERSION,
-        DATATYPE_XML_VERSION
+        DATATYPE_XML_VERSION,
+        XPATH_PROCESSOR
     };
     
     private static final String EXTENDED_SCHEMA_FACTORY_CLASS = "org.apache.xerces.impl.dv.xs.ExtendedSchemaDVFactoryImpl";
@@ -443,6 +449,9 @@ XSLoader, DOMConfiguration {
      * @throws XMLConfigurationException when a property is not recognized or cannot be set
      */
     public void setProperty(String propertyId, Object state) throws XMLConfigurationException {
+        if (propertyId.equals(XPATH_PROCESSOR)) {
+            XPathProcessorFinder.checkProperty(propertyId, state);
+        }
         fSettingsChanged = true;
         fLoaderConfig.setProperty(propertyId, state);    
         if (propertyId.equals(JAXP_SCHEMA_SOURCE)) {
@@ -473,7 +482,18 @@ XSLoader, DOMConfiguration {
         else if (propertyId.equals(XML_SCHEMA_VERSION)) {
             setSchemaVersion((String)state);	
         }
+        else if (propertyId.equals(XPATH_PROCESSOR)) {
+            fSchemaHandler.setXPathProcessor((XPathProcessor) state);
+        }
     } // setProperty(String, Object)
+    
+    /**
+     * Returns the XPath processor of the schemas: the one that was set or,
+     * if none was set, the one that is found. Returns null when there isn't one.
+     */
+    public XPathProcessor getXPathProcessor() {
+        return fSchemaHandler.getXPathProcessor();
+    }
     
     /**
      * Set the locale to use for messages.
@@ -1313,6 +1333,9 @@ XSLoader, DOMConfiguration {
             name.equals(JAXP_SCHEMA_SOURCE) ||
             name.equals(SCHEMA_DV_FACTORY)) {
             return true;
+        }
+        if (name.equals(XPATH_PROCESSOR)) {
+            return value == null || value instanceof XPathProcessor;
         }
         return false;
     }

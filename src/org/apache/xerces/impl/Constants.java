@@ -451,6 +451,9 @@ public final class Constants {
     /** Datatype XML version property ("validation/schema/datatype-xml-version"). */
     public static final String DATATYPE_XML_VERSION_PROPERTY = "validation/schema/datatype-xml-version";
     
+    /** XPath processor property ("validation/schema/xpath-processor"). */
+    public static final String XPATH_PROCESSOR_PROPERTY = "validation/schema/xpath-processor";
+    
     // general constants
     
     /** Element PSVI is stored in augmentations using string "ELEMENT_PSVI" */
@@ -503,10 +506,8 @@ public final class Constants {
     public final static short TYPE_AND_FACET_AVAILABILITY = 2;
     public final static short TYPE_AND_FACET_UNAVAILABILITY = 3;
     
-    // Constants to support XPath 2.0 processor uses
-    public final static String XPATH2_NAMESPACE_CONTEXT = "XPATH2_NS_CONTEXT";
+    // Constants to support XPath processor uses
     public final static String XML_BASE_URI = "XML_BASE_URI";
-    public final static String IS_CTA_EVALUATOR = "CTA-EVALUATOR";
     
     // private
     
@@ -593,7 +594,8 @@ public final class Constants {
             ROOT_ELEMENT_DECLARATION_PROPERTY,
             SCHEMA_DV_FACTORY_PROPERTY,
             XML_SCHEMA_VERSION_PROPERTY,
-            DATATYPE_XML_VERSION_PROPERTY
+            DATATYPE_XML_VERSION_PROPERTY,
+            XPATH_PROCESSOR_PROPERTY
     };
     
     /** Empty enumeration. */

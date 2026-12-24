@@ -18,6 +18,7 @@
 package org.apache.xerces.jaxp.validation;
 
 import org.apache.xerces.xni.grammars.XMLGrammarPool;
+import org.apache.xerces.xs.xpath.XPathProcessor;
 
 /**
  * <p>A container for grammar pools which only contain schema grammars.</p>
@@ -60,4 +61,11 @@ public interface XSGrammarPoolContainer {
      * object
      */
     public String getXMLSchemaVersion();
+    
+    /**
+     * Returns the XPath processor for the schemas loaded by the validators
+     * created using this grammar pool container, or null if the validators
+     * should look for it.
+     */
+    public XPathProcessor getXPathProcessor();
 }

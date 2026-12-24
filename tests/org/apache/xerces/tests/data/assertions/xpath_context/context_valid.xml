@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns="http://xerces.apache.org/tests/xpath-context" positive="4">
+    <small>1</small>
+    <durations>PT1S PT2M</durations>
+    <positive>3</positive>
+    <stamp>2026-12-24T00:00:00Z</stamp>
+</root>

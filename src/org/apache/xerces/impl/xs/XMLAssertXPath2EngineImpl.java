@@ -38,6 +38,7 @@ import org.apache.xerces.impl.xs.assertion.XSAssertConstants;
 import org.apache.xerces.impl.xs.assertion.XSAssertImpl;
 import org.apache.xerces.impl.xs.util.ObjectListImpl;
 import org.apache.xerces.impl.xs.util.XS11TypeHelper;
+import org.apache.xerces.impl.xs.xpath.XPathDynamicContextImpl;
 import org.apache.xerces.xni.Augmentations;
 import org.apache.xerces.xni.NamespaceContext;
 import org.apache.xerces.xni.QName;
@@ -52,16 +53,15 @@ import org.apache.xerces.xs.XSMultiValueFacet;
 import org.apache.xerces.xs.XSObjectList;
 import org.apache.xerces.xs.XSSimpleTypeDefinition;
 import org.apache.xerces.xs.XSTypeDefinition;
-import org.eclipse.wst.xml.xpath2.processor.DynamicContext;
-import org.eclipse.wst.xml.xpath2.processor.DynamicError;
-import org.eclipse.wst.xml.xpath2.processor.StaticError;
-import org.eclipse.wst.xml.xpath2.processor.ast.XPath;
+import org.apache.xerces.xs.xpath.XPathAtomicValue;
+import org.apache.xerces.xs.xpath.XPathException;
+import org.apache.xerces.xs.xpath.XPathExpression;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
  * A class implementing an XPath interface for XML Schema 1.1 "assertions" evaluation. This class interfaces with 
- * the "XPath 2.0" engine (https://www.eclipse.org/webtools) for XPath expression evaluations for XSD assertions.
+ * the XPath processor (see org.apache.xerces.xs.xpath.XPathProcessor) for XPath expression evaluations for XSD assertions.
  * 
  * An instance of this class constructs Xerces PSVI enabled DOM trees (which are in-memory XDM representation for 
  * XPath 2.0 engine) from XNI event calls. XSD assertions are evaluated on these PSVI XDM instances in a bottom 
@@ -80,12 +80,6 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
 
     // XSModel instance representing the schema information needed by XPath 2.0 engine 
     private XSModel fSchemaXSmodel = null;
-    
-    // XPath 2.0 dynamic context reference
-    private DynamicContext fXpath2DynamicContext;
-    
-    // reference to the Eclipse XPath evaluator
-    private AbstractXPath2EngineImpl fAbstrXpathEngineImpl = null;
     
     // the DOM root of assertions tree
     private Document fAssertDocument = null;
@@ -139,12 +133,11 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
     
 
     /*
-     * Initialize the Eclipse XPath processor.
+     * Initialize the XPath evaluations.
      */
     public void initXPathProcessor() throws Exception {        
         fXmlSchemaValidator = (XMLSchemaValidator) getProperty("http://apache.org/xml/properties/assert/validator");        
-        fAbstrXpathEngineImpl = new AbstractXPath2EngineImpl();
-        fXpath2DynamicContext = fAbstrXpathEngineImpl.initXPath2DynamicContext(fSchemaXSmodel, fAssertDocument, fAssertParams);        
+        setXDMValueOf$value(new ArrayList<XPathAtomicValue>());
     } // initXPathProcessor
     
 
@@ -421,10 +414,6 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
             Vector assertList = (Vector) assertions;
             for (int assertIdx = 0; assertIdx < assertList.size(); assertIdx++) {
                 XSAssertImpl assertImpl = (XSAssertImpl) assertList.get(assertIdx);
-                String xPathDefaultNamespace = assertImpl.getXPathDefaultNamespace(); 
-                if (xPathDefaultNamespace != null) {
-                    fXpath2DynamicContext.add_namespace(null, xPathDefaultNamespace);  
-                }
                 evaluateOneAssertionFromSimpleType(element, value, augs, simpleTypeDefn, isTypeDerivedFromList, isTypeDerivedFromUnion, assertImpl, false, null, false);
             }
             
@@ -509,10 +498,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         
         NamespaceContext instanceNamespaceContext = getInstanceNamespaceContext();
         
-        // the assertions of the member types are evaluated with their own namespace context
-        Object namespaceContext = fAssertParams.get(Constants.XPATH2_NAMESPACE_CONTEXT);
-        AbstractXPath2EngineImpl xpathEngine = fAbstrXpathEngineImpl;
-        DynamicContext dynamicContext = fXpath2DynamicContext;
+        List<XPathAtomicValue> xdmValueOf$value = getXDMValueOf$value();
         try {
             // tokenize the list value by a sequence of white spaces
             StringTokenizer listStrTokens = new StringTokenizer(value, " \n\t\r");
@@ -531,10 +517,8 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                         int noOfAssertSuccesses = 0;
                         for (int idx1 = 0; assertVector != null && idx1 < assertVector.size(); idx1++) {
                             XSAssertImpl assertImpl = (XSAssertImpl) assertVector.get(idx1);
-                            fAssertParams.put(Constants.XPATH2_NAMESPACE_CONTEXT, assertImpl.getXPath2NamespaceContext());
                             initXPathProcessor();
-                            setXDMTypedValueOf$valueForSTVarietyAtomic(listItemStrValue, getXercesXSDTypeCodeFor$value((XSTypeDefinition) memberType), 
-                                                                       fXpath2DynamicContext);
+                            setXDMTypedValueOf$valueForSTVarietyAtomic(listItemStrValue, memberType);
                             if (evaluateOneAssertion(element, assertImpl, listItemStrValue, false, true, false) == null) {
                                 noOfAssertSuccesses++;
                             }
@@ -552,9 +536,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
             }
         }
         finally {
-            fAssertParams.put(Constants.XPATH2_NAMESPACE_CONTEXT, namespaceContext);
-            fAbstrXpathEngineImpl = xpathEngine;
-            fXpath2DynamicContext = dynamicContext;
+            setXDMValueOf$value(xdmValueOf$value);
         }
         
         return invalidItems;
@@ -573,10 +555,10 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         if (simpleTypeDefn.getVariety() == XSSimpleTypeDefinition.VARIETY_ATOMIC) {
             // evaluating assertions for "simpleType -> restriction" (not derived by union)
             if (isAttribute) {
-                setXDMTypedValueOf$value(fCurrentAssertDomNode, value, null, simpleTypeDefn, false, fXpath2DynamicContext);
+                setXDMTypedValueOf$value(fCurrentAssertDomNode, value, null, simpleTypeDefn, false);
             }
             else {
-                setXDMTypedValueOf$value(fCurrentAssertDomNode, value, null, null, false, fXpath2DynamicContext);
+                setXDMTypedValueOf$value(fCurrentAssertDomNode, value, null, null, false);
             }
             AssertionError assertError = evaluateOneAssertion(element, assertImpl, value, false, false);
             if (assertError != null) {
@@ -668,7 +650,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                 StringTokenizer listStrTokens = new StringTokenizer(value, " \n\t\r");
                 while (listStrTokens.hasMoreTokens()) {
                     String listItemStrValue = listStrTokens.nextToken();
-                    setXDMTypedValueOf$valueForSTVarietyList(fCurrentAssertDomNode, listItemStrValue, listItemType, false, fXpath2DynamicContext);                        
+                    setXDMTypedValueOf$valueForSTVarietyList(fCurrentAssertDomNode, listItemStrValue, listItemType, false);                        
                     AssertionError assertError = evaluateOneAssertion(element, itemTypeAssert, listItemStrValue, false, true);                        
                     if (assertError != null) {
                        if (isAssertEvaluationFromSchema) {
@@ -699,7 +681,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         AssertionError assertError = null;
         
         if (isTypeDerivedFromList) {
-            setXDMTypedValueOf$valueForSTVarietyList(fCurrentAssertDomNode, listStrValue, itemType, isTypeDerivedFromList, fXpath2DynamicContext);
+            setXDMTypedValueOf$valueForSTVarietyList(fCurrentAssertDomNode, listStrValue, itemType, isTypeDerivedFromList);
             assertError = evaluateOneAssertion(element, assertImpl, listStrValue, xpathContextExists, true);
             if (assertError != null) {
                 if (isAssertEvaluationFromSchema) {
@@ -717,7 +699,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
             StringTokenizer listStrTokens = new StringTokenizer(listStrValue, " \n\t\r");
             while (listStrTokens.hasMoreTokens()) {
                 String listItemStrValue = listStrTokens.nextToken();
-                setXDMTypedValueOf$valueForSTVarietyList(fCurrentAssertDomNode, listItemStrValue, itemType, isTypeDerivedFromList, fXpath2DynamicContext);                        
+                setXDMTypedValueOf$valueForSTVarietyList(fCurrentAssertDomNode, listItemStrValue, itemType, isTypeDerivedFromList);                        
                 assertError = evaluateOneAssertion(element, assertImpl, listItemStrValue, xpathContextExists, true);
                 if (assertError != null) {
                     if (isAssertEvaluationFromSchema) {
@@ -763,7 +745,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
             } 
          }
          else if (isTypeDerivedFromUnion) {
-             setXDMTypedValueOf$valueForSTVarietyUnion(value, memberTypes, fXpath2DynamicContext);
+             setXDMTypedValueOf$valueForSTVarietyUnion(value, memberTypes);
              AssertionError assertError = evaluateOneAssertion(element, assertImpl, value, false, false);
              if (assertError != null) {
                  isValueValid = false;
@@ -786,21 +768,17 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         if (value != null) {
             // complex type with simple content
             restorePsviInfoForXPathContext(elemPsvi);
-            setXDMValueOf$valueForCTWithSimpleContent(value, (XSComplexTypeDefinition)elemPsvi.getTypeDefinition(), fXpath2DynamicContext);
+            setXDMValueOf$valueForCTWithSimpleContent(value, (XSComplexTypeDefinition)elemPsvi.getTypeDefinition());
             savePsviInfoWithUntypingOfAssertRoot(elemPsvi, true);
         } else {
             // complex type with complex content. set xpath context variable $value to an empty sequence.
-            fXpath2DynamicContext.set_variable(new org.eclipse.wst.xml.xpath2.processor.internal.types.QName("value"), XS11TypeHelper.getXPath2ResultSequence(new ArrayList()));
+            setXDMValueOf$value(new ArrayList<XPathAtomicValue>());
         }
         
         XSSimpleTypeDefinition listItemType = null;
         XSObjectList assertList = (XSObjectList) assertions;
         for (int assertIdx = 0; assertIdx < assertList.size(); assertIdx++) {
             XSAssertImpl assertImpl = (XSAssertImpl) assertList.get(assertIdx);
-            String xPathDefaultNamespace = assertImpl.getXPathDefaultNamespace();             
-            if (xPathDefaultNamespace != null) {
-                fXpath2DynamicContext.add_namespace(null, xPathDefaultNamespace);  
-            }
             // NOTE: asserts from attributes are not evaluated here. they are evaluated in method startElement -> evaluateAssertsFromAttributes.  
             if (assertImpl.getType() == XSConstants.ASSERTION) {
                 // is an xs:assert component
@@ -871,16 +849,12 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         AssertionError assertionError = null;
         
         try {  
-            XPath xpathObject = assertImpl.getCompiledXPathExpr();
+            // null when the XPath expression couldn't compile
+            XPathExpression xpathObject = assertImpl.getCompiledXPathExpr();
             
-            boolean result;            
-            if (value == null || xPathContextExists == true) {
-                result = fAbstrXpathEngineImpl.evaluateXPathExpr(xpathObject, fCurrentAssertDomNode);  
-            } 
-            else {
-                // XPath context is "undefined"
-                result = fAbstrXpathEngineImpl.evaluateXPathExpr(xpathObject, null); 
-            }
+            // for assertions, root node of XDM tree is the initial context element. otherwise XPath context is "undefined"
+            Element contextNode = (value == null || xPathContextExists == true) ? fCurrentAssertDomNode : null;
+            boolean result = xpathObject != null && xpathObject.evaluate(new XPathDynamicContextImpl(contextNode, fSchemaXSmodel, getXDMValueOf$value()));
             
             if (!result) {
                // assertion evaluation is false
@@ -966,7 +940,9 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                isValidationFailedForUnion = false;
                break;
             }
-            else if (!SchemaSymbols.URI_SCHEMAFORSCHEMA.equals(memType.getNamespace())) {
+            // the assertions of a member type are for the values of that type only (the entities of the document aren't known here)
+            else if (!SchemaSymbols.URI_SCHEMAFORSCHEMA.equals(memType.getNamespace()) && XS11TypeHelper.isStrValueValidForASimpleType(value, 
+                                                                    (XSSimpleType)memType, Constants.SCHEMA_VERSION_1_1, instanceNamespaceContext, false)) {
                XSObjectList memberTypeFacets = memType.getMultiValueFacets();
                for (int memberTypeFacetIdx = 0; memberTypeFacetIdx < memberTypeFacets.getLength(); memberTypeFacetIdx++) {
                   XSMultiValueFacet facet = (XSMultiValueFacet) memberTypeFacets.item(memberTypeFacetIdx);
@@ -976,7 +952,7 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                      for (Iterator iter = assertFacets.iterator(); iter.hasNext(); ) {
                         XSAssertImpl assertImpl = (XSAssertImpl) iter.next();
                         try {
-                          setXDMTypedValueOf$value(fCurrentAssertDomNode, value, memType, null, false, fXpath2DynamicContext);
+                          setXDMTypedValueOf$value(fCurrentAssertDomNode, value, memType, null, false);
                           AssertionError assertError = evaluateOneAssertion(element, assertImpl, value, false, false, false);
                           if (assertError == null) {
                              assertsSucceeded++;  
@@ -1035,10 +1011,6 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         }        
     }
     
-    public DynamicContext getDynamicContext() {
-        return fXpath2DynamicContext; 
-    }    
-    
     /*
      * Reports an error adding to its arguments the names of the element and of the attribute (null for the content
      * of the element) whose value is invalid, like the schema validator does for the simple type errors.
@@ -1059,14 +1031,12 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
         boolean isList = assertError.isList();
         String value = assertError.getValue();
         
-        // construct the message fragment in case of XPath DynamicError or StaticError  
+        // construct the message fragment in case of XPath dynamic error or static error  
         String exceptionMesg = "";
         Exception exception = assertError.getException();        
-        if (exception instanceof DynamicError) {
-            exceptionMesg = ((DynamicError) exception).code() + " : " + ((DynamicError) exception).getMessage();   
-        }
-        else if (exception instanceof StaticError) {
-            exceptionMesg = ((StaticError) exception).code() + " : " + ((StaticError) exception).getMessage();
+        if (exception instanceof XPathException) {
+            String code = ((XPathException) exception).getCode();
+            exceptionMesg = code != null ? code + " : " + exception.getMessage() : String.valueOf(exception.getMessage());
         }
         if (!"".equals(exceptionMesg) && !exceptionMesg.endsWith(".")) {
             exceptionMesg = exceptionMesg + ".";  

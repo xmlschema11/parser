@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE root [
+    <!NOTATION n SYSTEM "n">
+    <!ENTITY e SYSTEM "e" NDATA n>
+]>
+<root a="true">
+    <boolean>false</boolean>
+    <boolean>x</boolean>
+    <date>2026-12-24</date>
+    <date>x</date>
+    <name>a</name>
+    <name>x</name>
+    <entity>e</entity>
+</root>
