@@ -254,6 +254,10 @@ public abstract class XMLSchemaValidatorBase implements XSElementDeclHelper, Fie
     protected static final String DATATYPE_XML_VERSION = 
         Constants.XERCES_PROPERTY_PREFIX + Constants.DATATYPE_XML_VERSION_PROPERTY;
 
+    /** Property identifier: XPath processor. */
+    protected static final String XPATH_PROCESSOR = 
+        Constants.XERCES_PROPERTY_PREFIX + Constants.XPATH_PROCESSOR_PROPERTY;
+
     // recognized features and properties
 
     /** Recognized features. */
@@ -330,12 +334,13 @@ public abstract class XMLSchemaValidatorBase implements XSElementDeclHelper, Fie
             ROOT_ELEMENT_DECL,
             SCHEMA_DV_FACTORY,
             XML_SCHEMA_VERSION,
-            DATATYPE_XML_VERSION
+            DATATYPE_XML_VERSION,
+            XPATH_PROCESSOR
         };
 
     /** Property defaults. */
     protected static final Object[] PROPERTY_DEFAULTS =
-        { null, null, null, null, null, null, null, null, null, null, null, null, null};
+        { null, null, null, null, null, null, null, null, null, null, null, null, null, null};
 
     // this is the number of valuestores of each kind
     // we expect an element to have.  It's almost

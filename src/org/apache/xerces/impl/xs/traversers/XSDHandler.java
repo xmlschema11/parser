@@ -233,6 +233,10 @@ public class XSDHandler {
     protected static final String DATATYPE_XML_VERSION = 
         Constants.XERCES_PROPERTY_PREFIX + Constants.DATATYPE_XML_VERSION_PROPERTY;
     
+    /** Property identifier: XPath processor. */
+    protected static final String XPATH_PROCESSOR = 
+        Constants.XERCES_PROPERTY_PREFIX + Constants.XPATH_PROCESSOR_PROPERTY;
+    
     protected static final boolean DEBUG_NODE_POOL = false;
     
     // Data
@@ -432,8 +436,10 @@ public class XSDHandler {
     // handle comments and PIs with <assert>
     boolean fCommentsAndPIsForAssert = false;
 
-    // the XPath processor, looked for when the first XPath expression is found
+    // the XPath processor, looked for when it's first needed and then kept
     private XPathProcessor fXPathProcessor;
+    // the value of the property: null when the processor has to be looked for
+    private XPathProcessor fXPathProcessorSet;
     private XPathProcessorFinder.NotFoundException fXPathProcessorNotFound;
 
     // the XMLErrorReporter
@@ -3747,6 +3753,8 @@ public class XSDHandler {
     // before parsing a schema, need to clear registries associated with
     // parsing schemas
     void prepareForParse() {
+        // an XPath processor that couldn't be found is looked for again
+        fXPathProcessorNotFound = null;
         fTraversed.clear();
         fDoc2SystemId.clear();
         if (fDoc2DatatypeXMLVersion != null) {
@@ -3865,9 +3873,11 @@ public class XSDHandler {
     
     public void reset(XMLComponentManager componentManager) {
         
-        // the system property that chooses it may have changed
-        fXPathProcessor = null;
-        fXPathProcessorNotFound = null;
+        try {
+            setXPathProcessor((XPathProcessor) componentManager.getProperty(XPATH_PROCESSOR));
+        } catch (XMLConfigurationException e) {
+            setXPathProcessor(null);
+        }
         
         // set symbol table
         fSymbolTable = (SymbolTable) componentManager.getProperty(SYMBOL_TABLE);
@@ -4569,17 +4579,39 @@ public class XSDHandler {
     }
     
     /**
+     * Sets the value of the property that chooses the XPath processor: null to look for it.
+     */
+    public void setXPathProcessor(XPathProcessor xpathProcessor) {
+        if (xpathProcessor != fXPathProcessorSet) {
+            fXPathProcessorSet = xpathProcessor;
+            fXPathProcessor = null;
+            fXPathProcessorNotFound = null;
+        }
+    }
+
+    /**
+     * Returns the XPath processor of the schemas, or null when there isn't one.
+     */
+    public XPathProcessor getXPathProcessor() {
+        if (fXPathProcessor == null) {
+            try {
+                fXPathProcessor = XPathProcessorFinder.find(fXPathProcessorSet);
+                fXPathProcessorNotFound = null;
+            }
+            catch (XPathProcessorFinder.NotFoundException ex) {
+                fXPathProcessorNotFound = ex;
+            }
+        }
+        return fXPathProcessor;
+    }
+
+    /**
      * Returns the XPath processor to compile an expression with, or null (after having reported why) when
      * there isn't one.
      */
     public XPathProcessor getXPathProcessor(String expression, Element ele) {
         if (fXPathProcessor == null && fXPathProcessorNotFound == null) {
-            try {
-                fXPathProcessor = XPathProcessorFinder.find();
-            }
-            catch (XPathProcessorFinder.NotFoundException ex) {
-                fXPathProcessorNotFound = ex;
-            }
+            getXPathProcessor();
         }
         if (fXPathProcessor == null) {
             reportSchemaError(fXPathProcessorNotFound.getKey(), fXPathProcessorNotFound.getArguments(expression), ele);

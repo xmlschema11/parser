@@ -24,6 +24,7 @@ import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
 
 import org.apache.xerces.impl.xs.xpath.eclipse.EclipseXPathProcessor;
+import org.apache.xerces.xni.parser.XMLConfigurationException;
 import org.apache.xerces.xs.xpath.XPathProcessor;
 
 /**
@@ -40,10 +41,46 @@ public final class XPathProcessorFinder {
     }
 
     /**
+     * Returns the processor that was set with the property of the parser, or looks for one when none was set.
+     */
+    public static XPathProcessor find(XPathProcessor processor) throws NotFoundException {
+        XPathProcessor found = processor != null ? processor : find();
+        if (!isSupported(found.getXPathVersion())) {
+            throw new NotFoundException("xpath-processor-version", found.getXPathVersion() + " (" + found.getClass().getName() + ")");
+        }
+        return found;
+    }
+
+    /**
+     * Refuses a value of the property of the parser that isn't an XPath processor.
+     */
+    public static void checkProperty(String propertyId, Object value) throws XMLConfigurationException {
+        if (value != null && !(value instanceof XPathProcessor)) {
+            throw new XMLConfigurationException(XMLConfigurationException.NOT_SUPPORTED, propertyId);
+        }
+    }
+
+    /*
+     * XML Schema 1.1 needs XPath 2.0 or a later version.
+     */
+    private static boolean isSupported(String xpathVersion) {
+        if (xpathVersion == null) {
+            return false;
+        }
+        int dot = xpathVersion.indexOf('.');
+        try {
+            return Integer.parseInt(dot < 0 ? xpathVersion : xpathVersion.substring(0, dot)) >= 2;
+        }
+        catch (NumberFormatException ex) {
+            return false;
+        }
+    }
+
+    /**
      * Looks for the processor named by the system property, then for the one provided as a service, then for the
      * one of this parser.
      */
-    public static XPathProcessor find() throws NotFoundException {
+    private static XPathProcessor find() throws NotFoundException {
         String className;
         try {
             className = SecuritySupport.getSystemProperty(PROCESSOR_ID);

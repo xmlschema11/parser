@@ -29,12 +29,18 @@ import java.util.Collections;
 import java.util.List;
 import java.util.TreeMap;
 
+import javax.xml.parsers.SAXParser;
+import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.Schema;
 import javax.xml.validation.SchemaFactory;
 import javax.xml.validation.Validator;
 
+import org.apache.xerces.dom.DOMInputImpl;
+import org.apache.xerces.jaxp.SAXParserFactoryImpl;
 import org.apache.xerces.jaxp.validation.XMLSchema11Factory;
+import org.apache.xerces.parsers.StandardParserConfiguration;
+import org.apache.xerces.xni.parser.XMLConfigurationException;
 import org.apache.xerces.xs.ElementPSVI;
 import org.apache.xerces.xs.xpath.XPathAtomicValue;
 import org.apache.xerces.xs.xpath.XPathDynamicContext;
@@ -42,8 +48,14 @@ import org.apache.xerces.xs.xpath.XPathException;
 import org.apache.xerces.xs.xpath.XPathExpression;
 import org.apache.xerces.xs.xpath.XPathProcessor;
 import org.apache.xerces.xs.xpath.XPathStaticContext;
+import org.w3c.dom.ls.LSInput;
+import org.w3c.dom.ls.LSResourceResolver;
+import org.xml.sax.EntityResolver;
 import org.xml.sax.ErrorHandler;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXNotSupportedException;
 import org.xml.sax.SAXParseException;
+import org.xml.sax.XMLReader;
 
 import junit.framework.TestCase;
 
@@ -54,9 +66,19 @@ public class XPathProcessorTest extends TestCase {
 
     private static final String CTA_FULL_XPATH = "http://apache.org/xml/features/validation/cta-full-xpath-checking";
 
+    private static final String XPATH_PROCESSOR = "http://apache.org/xml/properties/validation/schema/xpath-processor";
+
     private static final String DOCUMENT = "<root xmlns='urn:test' xmlns:d='urn:doc' kind='k'><code>12</code><codes>d:a 7</codes></root>";
 
+    private static final String DOCUMENT_WITH_LOCATION = "<root xmlns='urn:test' xmlns:d='urn:doc' kind='k' "
+                                                         + "xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' "
+                                                         + "xsi:schemaLocation='urn:test urn:test:schema.xsd'>"
+                                                         + "<code>12</code><codes>d:a 7</codes></root>";
+
     private final List<String> fMessages = new ArrayList<String>();
+
+    /** The value of the property of the schema factories, if not null. */
+    private Object fProcessorOfFactory;
 
     private final ErrorHandler fErrorHandler = new ErrorHandler() {
         public void warning(SAXParseException exception) {
@@ -72,6 +94,7 @@ public class XPathProcessorTest extends TestCase {
 
     protected void setUp() {
         FakeProcessor.LOG.clear();
+        FakeProcessor.created = 0;
         System.clearProperty(XPathProcessorFinder.PROCESSOR_ID);
     }
 
@@ -187,7 +210,8 @@ public class XPathProcessorTest extends TestCase {
         assertEquals(fMessages.toString(), 3, fMessages.size());
         assertEquals("error xpath-processor-ambiguous: The XPath expression 'simple' can't be evaluated, because more than one XPath "
                      + "processor is available (" + FakeProcessor.class.getName() + ", " + OtherProcessor.class.getName() + "): set the "
-                     + "system property 'org.apache.xerces.xs.xpath.XPathProcessor' to the name of the class to use.", fMessages.get(0));
+                     + "system property 'org.apache.xerces.xs.xpath.XPathProcessor' to the name of the class to use, or the "
+                     + "property '" + XPATH_PROCESSOR + "' to the processor to use.", fMessages.get(0));
         assertEquals(3, FakeProcessor.LOG.size());
     }
 
@@ -232,6 +256,186 @@ public class XPathProcessorTest extends TestCase {
         assertEquals(Collections.emptyList(), fMessages);
     }
 
+    public void testFactoryProperty() throws Exception {
+        // the property comes first
+        System.setProperty(XPathProcessorFinder.PROCESSOR_ID, "org.example.Unknown");
+        fProcessorOfFactory = new FakeProcessor();
+        validate(newSchema("root", "simple", false));
+        assertEquals(Collections.emptyList(), fMessages);
+        assertEquals(6, FakeProcessor.LOG.size());
+    }
+
+    public void testFactoryPropertyValue() throws Exception {
+        SchemaFactory factory = new XMLSchema11Factory();
+        // when it isn't set, it's the processor that is found
+        XPathProcessor found = (XPathProcessor) factory.getProperty(XPATH_PROCESSOR);
+        if (isEngineAvailable()) {
+            assertEquals("2.0", found.getXPathVersion());
+        }
+        else {
+            assertNull(found);
+        }
+
+        // a processor that couldn't be found is looked for again
+        System.setProperty(XPathProcessorFinder.PROCESSOR_ID, "org.example.Unknown");
+        factory = new XMLSchema11Factory();
+        assertNull(factory.getProperty(XPATH_PROCESSOR));
+        System.setProperty(XPathProcessorFinder.PROCESSOR_ID, FakeProcessor.class.getName());
+        assertEquals(FakeProcessor.class, factory.getProperty(XPATH_PROCESSOR).getClass());
+
+        XPathProcessor processor = new OtherProcessor();
+        factory.setProperty(XPATH_PROCESSOR, processor);
+        assertSame(processor, factory.getProperty(XPATH_PROCESSOR));
+        factory.setProperty(XPATH_PROCESSOR, null);
+        assertEquals(FakeProcessor.class, factory.getProperty(XPATH_PROCESSOR).getClass());
+        try {
+            factory.setProperty(XPATH_PROCESSOR, "not a processor");
+            fail();
+        }
+        catch (SAXNotSupportedException expected) {
+        }
+    }
+
+    public void testOneProcessorForAFactory() throws Exception {
+        System.setProperty(XPathProcessorFinder.PROCESSOR_ID, FakeProcessor.class.getName());
+        SchemaFactory factory = new XMLSchema11Factory();
+        factory.setErrorHandler(fErrorHandler);
+        Object processor = factory.getProperty(XPATH_PROCESSOR);
+        assertSame(processor, factory.getProperty(XPATH_PROCESSOR));
+        factory.newSchema(new StreamSource(new StringReader(schemaText("root", "simple", "")), "urn:test:schema.xsd"));
+        // also when the system property changes, and when the factory is set up again
+        System.setProperty(XPathProcessorFinder.PROCESSOR_ID, OtherProcessor.class.getName());
+        factory.setFeature(CTA_FULL_XPATH, true);
+        factory.newSchema(new StreamSource(new StringReader(schemaText("root", "simple", "")), "urn:test:schema.xsd"));
+        assertSame(processor, factory.getProperty(XPATH_PROCESSOR));
+        assertEquals(Collections.emptyList(), fMessages);
+        assertEquals(6, FakeProcessor.LOG.size());
+        assertEquals(1, FakeProcessor.created);
+        // another factory looks for its own
+        assertEquals(OtherProcessor.class, new XMLSchema11Factory().getProperty(XPATH_PROCESSOR).getClass());
+    }
+
+    public void testXPathVersion() throws Exception {
+        System.setProperty(XPathProcessorFinder.PROCESSOR_ID, OldProcessor.class.getName());
+        assertNull(new XMLSchema11Factory().getProperty(XPATH_PROCESSOR));
+        newSchema("root", "simple", false);
+        assertEquals(3, fMessages.size());
+        assertEquals("error xpath-processor-version: The XPath expression 'simple' can't be evaluated, because the XPath processor "
+                     + "implements XPath 1.0 (" + OldProcessor.class.getName() + "): XPath 2.0 or a later version is needed.",
+                     fMessages.get(0));
+        // also when it's set
+        fMessages.clear();
+        System.clearProperty(XPathProcessorFinder.PROCESSOR_ID);
+        fProcessorOfFactory = new OldProcessor();
+        newSchema("root", "simple", false);
+        assertEquals(3, fMessages.size());
+        assertTrue(fMessages.get(0), fMessages.get(0).startsWith("error xpath-processor-version: "));
+        assertEquals(0, FakeProcessor.LOG.size());
+
+        String[] versions = {"2.0", "3.1", "4", "10.0", null, "", "1.0", "x", "0.9", "-3.0", "two"};
+        for (int idx = 0; idx < versions.length; idx++) {
+            OldProcessor processor = new OldProcessor();
+            processor.fVersion = versions[idx];
+            try {
+                assertSame(processor, XPathProcessorFinder.find(processor));
+                assertTrue(versions[idx], idx < 4);
+            }
+            catch (XPathProcessorFinder.NotFoundException ex) {
+                assertTrue(versions[idx], idx >= 4);
+                assertEquals("xpath-processor-version", ex.getKey());
+            }
+        }
+    }
+
+    public void testValidatorInheritsFactoryProperty() throws Exception {
+        System.setProperty(XPathProcessorFinder.PROCESSOR_ID, "org.example.Unknown");
+        SchemaFactory factory = new XMLSchema11Factory();
+        XPathProcessor processor = new FakeProcessor();
+        factory.setProperty(XPATH_PROCESSOR, processor);
+        // the validator loads the schema that the document names
+        Validator validator = factory.newSchema().newValidator();
+        assertSame(processor, validator.getProperty(XPATH_PROCESSOR));
+        validateWithLocation(validator);
+        assertEquals(Collections.emptyList(), fMessages);
+        assertEquals(6, FakeProcessor.LOG.size());
+        // the one of the validator comes first, and null means that it has none
+        XPathProcessor other = new OtherProcessor();
+        validator.setProperty(XPATH_PROCESSOR, other);
+        assertSame(other, validator.getProperty(XPATH_PROCESSOR));
+        validator.setProperty(XPATH_PROCESSOR, null);
+        assertSame(processor, validator.getProperty(XPATH_PROCESSOR));
+        validator.setProperty(XPATH_PROCESSOR, other);
+        validator.reset();
+        assertSame(processor, validator.getProperty(XPATH_PROCESSOR));
+    }
+
+    public void testValidatorProperty() throws Exception {
+        System.setProperty(XPathProcessorFinder.PROCESSOR_ID, "org.example.Unknown");
+        Validator validator = new XMLSchema11Factory().newSchema().newValidator();
+        assertNull(validator.getProperty(XPATH_PROCESSOR));
+        try {
+            validator.setProperty(XPATH_PROCESSOR, "not a processor");
+            fail();
+        }
+        catch (SAXNotSupportedException expected) {
+        }
+        validator.setProperty(XPATH_PROCESSOR, new FakeProcessor());
+        validateWithLocation(validator);
+        assertEquals(Collections.emptyList(), fMessages);
+        assertEquals(6, FakeProcessor.LOG.size());
+    }
+
+    public void testParserInheritsFactoryProperty() throws Exception {
+        System.setProperty(XPathProcessorFinder.PROCESSOR_ID, "org.example.Unknown");
+        SchemaFactory factory = new XMLSchema11Factory();
+        factory.setProperty(XPATH_PROCESSOR, new FakeProcessor());
+        SAXParserFactory parserFactory = new SAXParserFactoryImpl();
+        parserFactory.setNamespaceAware(true);
+        parserFactory.setSchema(factory.newSchema());
+        parse(parserFactory.newSAXParser().getXMLReader());
+        assertEquals(Collections.emptyList(), fMessages);
+        assertEquals(6, FakeProcessor.LOG.size());
+    }
+
+    public void testParserProperty() throws Exception {
+        System.setProperty(XPathProcessorFinder.PROCESSOR_ID, "org.example.Unknown");
+        SAXParserFactory parserFactory = new SAXParserFactoryImpl();
+        parserFactory.setNamespaceAware(true);
+        parserFactory.setSchema(new XMLSchema11Factory().newSchema());
+        SAXParser parser = parserFactory.newSAXParser();
+        parser.setProperty(XPATH_PROCESSOR, new FakeProcessor());
+        parse(parser.getXMLReader());
+        assertEquals(Collections.emptyList(), fMessages);
+        assertEquals(6, FakeProcessor.LOG.size());
+    }
+
+    public void testParserPropertyOfWrongType() throws Exception {
+        SAXParserFactory parserFactory = new SAXParserFactoryImpl();
+        parserFactory.setNamespaceAware(true);
+        parserFactory.setSchema(new XMLSchema11Factory().newSchema());
+        try {
+            parserFactory.newSAXParser().setProperty(XPATH_PROCESSOR, "not a processor");
+            fail();
+        }
+        catch (SAXNotSupportedException expected) {
+        }
+        // also the parsers that have no schema validator yet
+        try {
+            new org.apache.xerces.parsers.SAXParser().setProperty(XPATH_PROCESSOR, "not a processor");
+            fail();
+        }
+        catch (SAXNotSupportedException expected) {
+        }
+        new org.apache.xerces.parsers.SAXParser().setProperty(XPATH_PROCESSOR, new FakeProcessor());
+        try {
+            new StandardParserConfiguration().setProperty(XPATH_PROCESSOR, "not a processor");
+            fail();
+        }
+        catch (XMLConfigurationException expected) {
+        }
+        new StandardParserConfiguration().setProperty(XPATH_PROCESSOR, new FakeProcessor());
+    }
+
     private static boolean isEngineAvailable() {
         try {
             Class.forName("org.eclipse.wst.xml.xpath2.processor.JFlexCupParser");
@@ -249,26 +453,33 @@ public class XPathProcessorTest extends TestCase {
     private Schema newSchema(String rootTest, String simpleTest, String alternativeTest, boolean fullXPathForAlternatives) {
         String alternative = fullXPathForAlternatives ? "<xs:alternative test='" + alternativeTest + "' type='t:root' "
                                                         + "xpathDefaultNamespace='##targetNamespace'/>" : "";
-        return newSchema("<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:t='urn:test' xmlns='urn:test' "
-                         + "targetNamespace='urn:test' elementFormDefault='qualified'>"
-                         + "<xs:simpleType name='code'><xs:restriction base='xs:integer'>"
-                         + "<xs:assertion test='" + simpleTest + "'/></xs:restriction></xs:simpleType>"
-                         + "<xs:simpleType name='union'><xs:union memberTypes='xs:integer xs:QName'/></xs:simpleType>"
-                         + "<xs:simpleType name='list'><xs:list itemType='t:union'/></xs:simpleType>"
-                         + "<xs:simpleType name='codes'><xs:restriction base='t:list'>"
-                         + "<xs:assertion test='list'/></xs:restriction></xs:simpleType>"
-                         + "<xs:element name='root' type='t:root'>" + alternative + "</xs:element>"
-                         + "<xs:complexType name='root'><xs:sequence><xs:element name='code' type='t:code'/>"
-                         + "<xs:element name='codes' type='t:codes'/></xs:sequence>"
-                         + "<xs:attribute name='kind'/>"
-                         + "<xs:assert test='" + rootTest + "' xpathDefaultNamespace='##targetNamespace'/>"
-                         + "</xs:complexType></xs:schema>", fullXPathForAlternatives);
+        return newSchema(schemaText(rootTest, simpleTest, alternative), fullXPathForAlternatives);
+    }
+
+    private static String schemaText(String rootTest, String simpleTest, String alternative) {
+        return "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:t='urn:test' xmlns='urn:test' "
+               + "targetNamespace='urn:test' elementFormDefault='qualified'>"
+               + "<xs:simpleType name='code'><xs:restriction base='xs:integer'>"
+               + "<xs:assertion test='" + simpleTest + "'/></xs:restriction></xs:simpleType>"
+               + "<xs:simpleType name='union'><xs:union memberTypes='xs:integer xs:QName'/></xs:simpleType>"
+               + "<xs:simpleType name='list'><xs:list itemType='t:union'/></xs:simpleType>"
+               + "<xs:simpleType name='codes'><xs:restriction base='t:list'>"
+               + "<xs:assertion test='list'/></xs:restriction></xs:simpleType>"
+               + "<xs:element name='root' type='t:root'>" + alternative + "</xs:element>"
+               + "<xs:complexType name='root'><xs:sequence><xs:element name='code' type='t:code'/>"
+               + "<xs:element name='codes' type='t:codes'/></xs:sequence>"
+               + "<xs:attribute name='kind'/>"
+               + "<xs:assert test='" + rootTest + "' xpathDefaultNamespace='##targetNamespace'/>"
+               + "</xs:complexType></xs:schema>";
     }
 
     private Schema newSchema(String schema, boolean fullXPathForAlternatives) {
         try {
             SchemaFactory factory = new XMLSchema11Factory();
             factory.setFeature(CTA_FULL_XPATH, fullXPathForAlternatives);
+            if (fProcessorOfFactory != null) {
+                factory.setProperty(XPATH_PROCESSOR, fProcessorOfFactory);
+            }
             factory.setErrorHandler(fErrorHandler);
             return factory.newSchema(new StreamSource(new StringReader(schema), "urn:test:schema.xsd"));
         }
@@ -281,6 +492,31 @@ public class XPathProcessorTest extends TestCase {
         Validator validator = schema.newValidator();
         validator.setErrorHandler(fErrorHandler);
         validator.validate(new StreamSource(new StringReader(DOCUMENT)));
+    }
+
+    /*
+     * Validates a document that names its schema, which is loaded then.
+     */
+    private void validateWithLocation(Validator validator) throws Exception {
+        validator.setErrorHandler(fErrorHandler);
+        validator.setResourceResolver(new LSResourceResolver() {
+            public LSInput resolveResource(String type, String namespaceURI, String publicId, String systemId, String baseURI) {
+                return new DOMInputImpl(publicId, systemId, baseURI, new StringReader(schemaText("root", "simple", "")), null);
+            }
+        });
+        validator.validate(new StreamSource(new StringReader(DOCUMENT_WITH_LOCATION)));
+    }
+
+    private void parse(XMLReader reader) throws Exception {
+        reader.setErrorHandler(fErrorHandler);
+        reader.setEntityResolver(new EntityResolver() {
+            public InputSource resolveEntity(String publicId, String systemId) {
+                InputSource source = new InputSource(new StringReader(schemaText("root", "simple", "")));
+                source.setSystemId(systemId);
+                return source;
+            }
+        });
+        reader.parse(new InputSource(new StringReader(DOCUMENT_WITH_LOCATION)));
     }
 
     /*
@@ -327,6 +563,12 @@ public class XPathProcessorTest extends TestCase {
 
         static final List<String> LOG = new ArrayList<String>();
 
+        static int created;
+
+        public FakeProcessor() {
+            created++;
+        }
+
         public String getXPathVersion() {
             return "2.0";
         }
@@ -364,6 +606,16 @@ public class XPathProcessorTest extends TestCase {
     }
 
     public static class OtherProcessor extends FakeProcessor {
+    }
+
+    public static class OldProcessor extends FakeProcessor {
+
+        String fVersion = "1.0";
+
+        public String getXPathVersion() {
+            return fVersion;
+        }
+
     }
 
 }

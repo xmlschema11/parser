@@ -48,6 +48,7 @@ import org.apache.xerces.xni.grammars.XMLGrammarDescription;
 import org.apache.xerces.xni.grammars.XMLGrammarPool;
 import org.apache.xerces.xni.parser.XMLConfigurationException;
 import org.apache.xerces.xni.parser.XMLInputSource;
+import org.apache.xerces.xs.xpath.XPathProcessor;
 import org.w3c.dom.Node;
 import org.w3c.dom.ls.LSResourceResolver;
 import org.xml.sax.ErrorHandler;
@@ -96,6 +97,10 @@ abstract class BaseSchemaFactory extends SchemaFactory {
     /** Property identifier: XML Schema version. */
     private static final String XML_SCHEMA_VERSION =
         Constants.XERCES_PROPERTY_PREFIX + Constants.XML_SCHEMA_VERSION_PROPERTY;
+
+    /** Property identifier: XPath processor. */
+    private static final String XPATH_PROCESSOR =
+        Constants.XERCES_PROPERTY_PREFIX + Constants.XPATH_PROCESSOR_PROPERTY;
 
     //
     // Data
@@ -342,6 +347,11 @@ abstract class BaseSchemaFactory extends SchemaFactory {
         else if (name.equals(XML_SCHEMA_VERSION)) {
             return fXSDVersion;
         }
+        else if (name.equals(XPATH_PROCESSOR)) {
+            Object xpathProcessor = fXMLSchemaLoader.getProperty(XPATH_PROCESSOR);
+            // when none was set, the one that is found for its schemas
+            return xpathProcessor != null ? xpathProcessor : fXMLSchemaLoader.getXPathProcessor();
+        }
         try {
             return fXMLSchemaLoader.getProperty(name);
         }
@@ -453,6 +463,7 @@ abstract class BaseSchemaFactory extends SchemaFactory {
             boolean state = fXMLSchemaLoader.getFeature(features[i]);
             schema.setFeature(features[i], state);
         }
+        schema.setXPathProcessor((XPathProcessor) fXMLSchemaLoader.getProperty(XPATH_PROCESSOR));
     }
 
     /** 

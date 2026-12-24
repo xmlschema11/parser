@@ -180,6 +180,32 @@ catch (SAXException e) {
    </note>
    <see idref='validation.schema.root-element-declaration'/>
   </property>
+  <property name='http://apache.org/xml/properties/validation/schema/xpath-processor'
+            id='validation.schema.xpath-processor'>
+   <desc>
+    The XPath processor for the assertions and the type alternatives of the XML Schema 1.1
+    schemas. If the value of this property is null, the processor is looked for: the class
+    named by the system property 'org.apache.xerces.xs.xpath.XPathProcessor', then the one
+    found with java.util.ServiceLoader, then the XPath 2.0 engine bundled with &ParserName;.
+    Every schema factory, validator and parser looks for it once, the first time it needs
+    it, and then keeps it. The schemas that are already loaded keep the processor they were
+    compiled with.
+   </desc>
+   <type>org.apache.xerces.xs.xpath.XPathProcessor</type>
+   <access general='read-write'/>
+   <note>
+    For the validators and the parsers created from a javax.xml.validation.Schema, a null
+    value means the value set on its SchemaFactory.
+   </note>
+   <note>
+    When this property is null, reading it from a SchemaFactory returns the processor that
+    its schemas are given (it is looked for, if it wasn't yet), or null if there is none.
+   </note>
+   <note>
+    The processor must implement XPath 2.0 or a later version. A processor that is set with
+    this property can be used by more than one thread at the same time.
+   </note>
+  </property>
   <property name='http://apache.org/xml/properties/input-buffer-size'
             id='input-buffer-size'>
    <desc>

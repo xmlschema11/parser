@@ -44,6 +44,7 @@ import org.apache.xerces.xni.parser.XMLComponent;
 import org.apache.xerces.xni.parser.XMLComponentManager;
 import org.apache.xerces.xni.parser.XMLConfigurationException;
 import org.apache.xerces.xni.parser.XMLParseException;
+import org.apache.xerces.xs.xpath.XPathProcessor;
 import org.w3c.dom.ls.LSResourceResolver;
 import org.xml.sax.ErrorHandler;
 
@@ -164,6 +165,10 @@ final class XMLSchemaValidatorComponentManager extends ParserConfigurationSettin
     private static final String XML_SCHEMA_VERSION =
         Constants.XERCES_PROPERTY_PREFIX + Constants.XML_SCHEMA_VERSION_PROPERTY;
 
+    /** Property identifier: XPath processor. */
+    private static final String XPATH_PROCESSOR =
+        Constants.XERCES_PROPERTY_PREFIX + Constants.XPATH_PROCESSOR_PROPERTY;
+
     //
     // Data
     //
@@ -217,6 +222,9 @@ final class XMLSchemaValidatorComponentManager extends ParserConfigurationSettin
     
     /** Stores the initial security manager. */
     private final SecurityManager fInitSecurityManager;
+    
+    /** The XPath processor of the schema factory. */
+    private final XPathProcessor fXPathProcessor;
     
     //
     // User Objects
@@ -281,6 +289,7 @@ final class XMLSchemaValidatorComponentManager extends ParserConfigurationSettin
         addRecognizedParamsAndSetDefaults(fEntityManager, grammarContainer);
         addRecognizedParamsAndSetDefaults(fErrorReporter, grammarContainer);
         addRecognizedParamsAndSetDefaults(fSchemaValidator, grammarContainer);
+        fXPathProcessor = grammarContainer.getXPathProcessor();
         
         // if the secure processing feature is set to true, add a security manager to the configuration
         Boolean secureProcessing = grammarContainer.getFeature(XMLConstants.FEATURE_SECURE_PROCESSING);
@@ -387,6 +396,11 @@ final class XMLSchemaValidatorComponentManager extends ParserConfigurationSettin
         }
         else if (XML_SCHEMA_VERSION.equals(propertyId)) {
             return fXSDVersion;
+        }
+        else if (XPATH_PROCESSOR.equals(propertyId) && fXPathProcessor != null) {
+            // the one of the validator comes first
+            final Object xpathProcessor = super.getProperty(propertyId);
+            return xpathProcessor != null ? xpathProcessor : fXPathProcessor;
         }
         final Object component = fComponents.get(propertyId);
         if (component != null) {

@@ -43,6 +43,7 @@ import org.apache.xerces.impl.dv.DTDDVFactory;
 import org.apache.xerces.impl.msg.XMLMessageFormatter;
 import org.apache.xerces.impl.validation.ValidationManager;
 import org.apache.xerces.impl.xs.XMLSchemaValidator;
+import org.apache.xerces.impl.xs.XPathProcessorFinder;
 import org.apache.xerces.impl.xs.XSMessageFormatter;
 import org.apache.xerces.util.ParserConfigurationSettings;
 import org.apache.xerces.util.SymbolTable;
@@ -301,6 +302,10 @@ public class XML11Configuration extends ParserConfigurationSettings
     /** Property identifier: Schema DV Factory */
     protected static final String SCHEMA_DV_FACTORY = 
         Constants.XERCES_PROPERTY_PREFIX + Constants.SCHEMA_DV_FACTORY_PROPERTY;
+
+    /** Property identifier: XPath processor. */
+    protected static final String XPATH_PROCESSOR = 
+        Constants.XERCES_PROPERTY_PREFIX + Constants.XPATH_PROCESSOR_PROPERTY;
     
     // debugging
 
@@ -580,6 +585,7 @@ public class XML11Configuration extends ParserConfigurationSettings
                 ROOT_TYPE_DEF,
                 ROOT_ELEMENT_DECL,
                 SCHEMA_DV_FACTORY,
+                XPATH_PROCESSOR,
         };
         addRecognizedProperties(recognizedProperties);
 		
@@ -1011,6 +1017,9 @@ public class XML11Configuration extends ParserConfigurationSettings
 	 */
 	public void setProperty(String propertyId, Object value)
 		throws XMLConfigurationException {
+		if (XPATH_PROCESSOR.equals(propertyId)) {
+		    XPathProcessorFinder.checkProperty(propertyId, value);
+		}
 		fConfigUpdated = true;
 		if (LOCALE.equals(propertyId)) {
 		    setLocale((Locale) value);

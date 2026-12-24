@@ -27,12 +27,21 @@ package org.apache.xerces.xs.xpath;
  * {@link java.util.ServiceLoader}, or it is named by the system property
  * <code>org.apache.xerces.xs.xpath.XPathProcessor</code>.
  * <p>
+ * An instance can also be set with the property
+ * <code>http://apache.org/xml/properties/validation/schema/xpath-processor</code>
+ * of a schema factory, of a validator or of a parser. Reading that property
+ * from a schema factory gives the processor it uses.
+ * <p>
+ * A processor that is set with that property can be used by more than one
+ * thread at the same time: it must be thread-safe.
+ * <p>
  * This interface is provisional: it may change in the next releases.
  */
 public interface XPathProcessor {
 
     /**
      * The XPath version that is implemented, for example <code>2.0</code>.
+     * A processor of a version before 2.0 is refused.
      */
     String getXPathVersion();
 

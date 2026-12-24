@@ -112,6 +112,10 @@ v.validate(instanceDocument);
   	   <code>java.util.ServiceLoader</code>, that is when its jar lists it in the file
   	   <code>META-INF/services/org.apache.xerces.xs.xpath.XPathProcessor</code>. When more than one implementation is found,
   	   the system property <code>org.apache.xerces.xs.xpath.XPathProcessor</code> must be set to the name of the class to use.
+  	   A processor can also be set, as an object, with the property
+  	   <code>http://apache.org/xml/properties/validation/schema/xpath-processor</code> of a schema factory, of a validator
+  	   or of a parser: it comes before the ones found in the other ways. Reading that property from a schema factory tells
+  	   which processor it uses, and so which XPath version (see <code>XPathProcessor.getXPathVersion()</code>).
   	   When no implementation is found, Xerces-J uses the XPath 2.0 engine described above, if its jar is in the class path:
   	   otherwise the schemas with assertions, or with CTAs that need the full XPath 2.0 support, are reported as not valid,
   	   and the other schemas work as usual. This interface is new, and it may still change.
