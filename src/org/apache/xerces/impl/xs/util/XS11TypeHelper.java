@@ -140,6 +140,18 @@ public class XS11TypeHelper {
      */
     public static boolean isStrValueValidForASimpleType(String value, XSSimpleType simplType, short schemaVersion, NamespaceContext namespaceContext) {
         
+        return isStrValueValidForASimpleType(value, simplType, schemaVersion, namespaceContext, true);
+        
+    } // isStrValueValidForASimpleType
+    
+    
+    /*
+     * Determine if a string value is valid with a given simpleType definition, with or without the checks that need
+     * the document (like the declaration of the entity that an xs:ENTITY value names).
+     */
+    public static boolean isStrValueValidForASimpleType(String value, XSSimpleType simplType, short schemaVersion, NamespaceContext namespaceContext,
+                                                        boolean isDocumentChecked) {
+        
         boolean isStrValueValid = true;
         
         try {
@@ -148,6 +160,7 @@ public class XS11TypeHelper {
             ValidationState validationState = new ValidationState();
             validationState.setTypeValidatorHelper(TypeValidatorHelper.getInstance(schemaVersion));
             validationState.setNamespaceSupport(namespaceContext);
+            validationState.setExtraChecking(isDocumentChecked);
             
             // attempt to validate the "string value" with a simpleType definition
             simplType.validate(value, validationState, validatedInfo);

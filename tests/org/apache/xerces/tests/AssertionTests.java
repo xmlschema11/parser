@@ -3632,4 +3632,32 @@ public class AssertionTests extends XercesAbstractTestCase {
 		assertTrue(areErrorMessagesConsistent(expectedMsgList));
 	}
 
+	// the assertions of a member type of a union are for the values of that type only
+	public void testAssert194() throws Exception {
+		Schema s = fSchemaFactory.newSchema(new StreamSource(fDataDir+"/assertions/list_union/union_member.xsd"));
+		assertEquals(new ArrayList(), getErrorKeys(s, fDataDir+"/assertions/list_union/union_member_valid.xml"));
+		assertEquals(Arrays.asList(new String[] {
+			"cvc-assertions-valid-union-attr", "cvc-datatype-valid.1.2.3", "cvc-attribute.3",
+			"cvc-assertions-valid-union-elem", "cvc-datatype-valid.1.2.3", "cvc-type.3.1.3",
+			"cvc-assertions-valid-union-elem", "cvc-datatype-valid.1.2.3", "cvc-type.3.1.3",
+			"cvc-assertions-valid-union-elem", "cvc-datatype-valid.1.2.3", "cvc-type.3.1.3",
+		}), getErrorKeys(s, fDataDir+"/assertions/list_union/union_member_invalid.xml"));
+	}
+
+	private List getErrorKeys(Schema schema, String xmlfile) throws Exception {
+		final List keys = new ArrayList();
+		SAXParserFactory factory = new SAXParserFactoryImpl();
+		factory.setNamespaceAware(true);
+		factory.setSchema(schema);
+		XMLReader reader = factory.newSAXParser().getXMLReader();
+		reader.setProperty("http://apache.org/xml/properties/internal/error-reporter", new XMLErrorReporter() {
+			public String reportError(XMLLocator location, String domain, String key, Object[] arguments, short severity, Exception exception) throws XNIException {
+				keys.add(key);
+				return null;
+			}
+		});
+		reader.parse(xmlfile);
+		return keys;
+	}
+
 }

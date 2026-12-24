@@ -940,7 +940,9 @@ public class XMLAssertXPath2EngineImpl extends XMLAssertAdapter {
                isValidationFailedForUnion = false;
                break;
             }
-            else if (!SchemaSymbols.URI_SCHEMAFORSCHEMA.equals(memType.getNamespace())) {
+            // the assertions of a member type are for the values of that type only (the entities of the document aren't known here)
+            else if (!SchemaSymbols.URI_SCHEMAFORSCHEMA.equals(memType.getNamespace()) && XS11TypeHelper.isStrValueValidForASimpleType(value, 
+                                                                    (XSSimpleType)memType, Constants.SCHEMA_VERSION_1_1, instanceNamespaceContext, false)) {
                XSObjectList memberTypeFacets = memType.getMultiValueFacets();
                for (int memberTypeFacetIdx = 0; memberTypeFacetIdx < memberTypeFacets.getLength(); memberTypeFacetIdx++) {
                   XSMultiValueFacet facet = (XSMultiValueFacet) memberTypeFacets.item(memberTypeFacetIdx);
