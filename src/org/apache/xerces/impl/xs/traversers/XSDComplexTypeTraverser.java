@@ -1735,10 +1735,11 @@ class XSDComplexTypeTraverser extends XSDAbstractParticleTraverser {
             XSAssertImpl assertImpl = new XSAssertImpl(enclosingCT, annotations, fSchemaHandler);
             Test testExpr = new Test(testStr, schemaDoc.fNamespaceSupport, assertImpl);
             String xpathDefaultNamespace = getXPathDefaultNamespaceForAssert(assertElement, schemaDoc, attrValues);
-            assertImpl.setTest(testExpr, assertElement);
             assertImpl.setXPathDefaultNamespace(xpathDefaultNamespace);            
             SchemaNamespaceSupport schemaNamespaceSupport = normalizeNsContextForAssertInOverride(schemaDoc, assertElement);
             assertImpl.setXPath2NamespaceContext(schemaNamespaceSupport);            
+            // the test is compiled with them
+            assertImpl.setTest(testExpr, assertElement);
             String assertMessage = XMLChar.trim(assertElement.getAttributeNS(SchemaSymbols.URI_XERCES_EXTENSIONS, SchemaSymbols.ATT_ASSERT_MESSAGE));
             if (!"".equals(assertMessage)) {
                assertImpl.setMessage(assertMessage);

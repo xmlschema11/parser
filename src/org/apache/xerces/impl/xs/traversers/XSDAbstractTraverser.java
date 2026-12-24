@@ -527,9 +527,10 @@ abstract class XSDAbstractTraverser {
                     XSAssertImpl assertImpl = new XSAssertImpl(typeDef, annotations, fSchemaHandler);
                     Test testExpr = new Test(testStr, schemaDoc.fNamespaceSupport, assertImpl);                 
                     assertImpl.setAssertKind(XSConstants.ASSERTION_FACET);
-                    assertImpl.setTest(testExpr, content);
                     assertImpl.setXPathDefaultNamespace(xpathDefaultNamespace);
                     assertImpl.setXPath2NamespaceContext(new SchemaNamespaceSupport(schemaDoc.fNamespaceSupport));
+                    // the test is compiled with them
+                    assertImpl.setTest(testExpr, content);
                     String assertMessage = XMLChar.trim(content.getAttributeNS(SchemaSymbols.URI_XERCES_EXTENSIONS, SchemaSymbols.ATT_ASSERT_MESSAGE));
                     if (!"".equals(assertMessage)) {
                        assertImpl.setMessage(assertMessage);

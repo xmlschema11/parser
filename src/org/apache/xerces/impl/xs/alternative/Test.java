@@ -18,8 +18,6 @@
 package org.apache.xerces.impl.xs.alternative;
 
 import java.util.Enumeration;
-import java.util.HashMap;
-import java.util.Map;
 
 import javax.xml.XMLConstants;
 
@@ -27,16 +25,14 @@ import org.apache.xerces.dom.CoreDocumentImpl;
 import org.apache.xerces.dom.PSVIAttrNSImpl;
 import org.apache.xerces.dom.PSVIDocumentImpl;
 import org.apache.xerces.dom.PSVIElementNSImpl;
-import org.apache.xerces.impl.Constants;
 import org.apache.xerces.impl.xpath.XPath20;
-import org.apache.xerces.impl.xs.AbstractXPath2EngineImpl;
 import org.apache.xerces.impl.xs.SchemaSymbols;
+import org.apache.xerces.impl.xs.xpath.XPathDynamicContextImpl;
 import org.apache.xerces.util.NamespaceSupport;
 import org.apache.xerces.xni.NamespaceContext;
 import org.apache.xerces.xni.QName;
 import org.apache.xerces.xni.XMLAttributes;
-import org.eclipse.wst.xml.xpath2.processor.DynamicContext;
-import org.eclipse.wst.xml.xpath2.processor.ast.XPath;
+import org.apache.xerces.xs.xpath.XPathExpression;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -49,7 +45,7 @@ import org.w3c.dom.Element;
  * @author Mukul Gandhi IBM
  * @version $Id$
  */
-public class Test extends AbstractXPath2EngineImpl {
+public class Test {
 
 	/** The type alternative to which the test belongs */
     protected final XSTypeAlternativeImpl fTypeAlternative;
@@ -60,8 +56,8 @@ public class Test extends AbstractXPath2EngineImpl {
     /** Xerces-J native XPath 2.0 subset expression object. */
     protected final XPath20 fXPath;
     
-    /** XPath 2.0 expression. Eclipse XPath 2.0 expression object. */
-    protected final XPath fEclipseXPathImpl;
+    /** XPath expression compiled by the XPath processor, in full XPath mode. */
+    protected final XPathExpression fXPathExpression;
         
     /** XPath 2.0 namespace context. Derived from XSDocumentInfo in XSD traversers. */
     protected final NamespaceSupport fXPath2NamespaceContext;
@@ -70,18 +66,18 @@ public class Test extends AbstractXPath2EngineImpl {
     public Test(XPath20 xpath, XSTypeAlternativeImpl typeAlternative, NamespaceSupport namespaceContext) {
         fXPath = xpath;
         fExpression = xpath == null ? "" : xpath.getXPathStrValue();
-        fEclipseXPathImpl = null;
+        fXPathExpression = null;
         fTypeAlternative = typeAlternative;
         fXPath2NamespaceContext = namespaceContext;
     }
     
     /*
-     * Constructs a "test" for type alternatives. An overloaded constructor, for Eclipse XPath processor.
+     * Constructs a "test" for type alternatives. An overloaded constructor, for the XPath processor.
      */
-    public Test(XPath xpath, String expression, XSTypeAlternativeImpl typeAlternative, NamespaceSupport namespaceContext) {
+    public Test(XPathExpression xpath, String expression, XSTypeAlternativeImpl typeAlternative, NamespaceSupport namespaceContext) {
         fXPath = null;
         fExpression = expression == null ? "" : expression;
-        fEclipseXPathImpl = xpath;
+        fXPathExpression = xpath;
         fTypeAlternative = typeAlternative;
         fXPath2NamespaceContext = namespaceContext;
     }
@@ -96,15 +92,15 @@ public class Test extends AbstractXPath2EngineImpl {
 	
     /*
      * Returns the test XPath expression object. Return the native Xerces XPath object or the 
-     * Eclipse XPath object, whichever is available. 
+     * one of the XPath processor, whichever is available. 
      */
     public Object getXPath() {
         Object xpath = null;
         
         if (fXPath != null) {
             xpath = fXPath;    
-        } else if (fEclipseXPathImpl != null) {
-            xpath = fEclipseXPathImpl;    
+        } else if (fXPathExpression != null) {
+            xpath = fXPathExpression;    
         }
         
         return xpath;
@@ -114,8 +110,8 @@ public class Test extends AbstractXPath2EngineImpl {
     public boolean evaluateTest(QName element, XMLAttributes attributes, NamespaceContext instanceNamespaceContext, String expandedSystemId) {        
         if (fXPath != null) {
             return fXPath.evaluateTest(element, attributes);
-        } else if (fEclipseXPathImpl != null) {
-            return evaluateTestWithEclipseXPathEngine(element, attributes, instanceNamespaceContext, expandedSystemId);  
+        } else if (fXPathExpression != null) {
+            return evaluateTestWithXPathProcessor(element, attributes, instanceNamespaceContext, expandedSystemId);  
         }
         else {
             return false;
@@ -128,11 +124,11 @@ public class Test extends AbstractXPath2EngineImpl {
     
     /*
      * Evaluate the XPath "test" expression on an XDM instance, for CTA evaluation.
-     * Uses Eclipse XPath 2.0 engine for the evaluation. 
+     * Uses the XPath processor for the evaluation. 
      */
-    private boolean evaluateTestWithEclipseXPathEngine(QName element, XMLAttributes attributes, 
-                                                       NamespaceContext instanceNamespaceContext, 
-                                                       String expandedSystemId) {
+    private boolean evaluateTestWithXPathProcessor(QName element, XMLAttributes attributes, 
+                                                   NamespaceContext instanceNamespaceContext, 
+                                                   String expandedSystemId) {
         
         boolean evaluationResult = false;
 
@@ -161,16 +157,7 @@ public class Test extends AbstractXPath2EngineImpl {
             
             document.appendChild(elem);
 
-            // construct parameter values for eclipse xpath processor
-            Map eclipseXpathParams = new HashMap();
-            eclipseXpathParams.put(Constants.XPATH2_NAMESPACE_CONTEXT, fXPath2NamespaceContext);
-            eclipseXpathParams.put(Constants.IS_CTA_EVALUATOR, Boolean.TRUE);
-            DynamicContext xpath2DynamicContext = initXPath2DynamicContext(null, document, eclipseXpathParams);
-            xpath2DynamicContext.set_base_uri(fTypeAlternative.getBaseURI()); // set base-uri property in XPath2 static context, to the URI of XSD document
-            if (fTypeAlternative.fXPathDefaultNamespace != null) {
-                addNamespaceBindingToXPath2DynamicContext(null, fTypeAlternative.fXPathDefaultNamespace);
-            }
-            evaluationResult = evaluateXPathExpr(fEclipseXPathImpl, elem);
+            evaluationResult = fXPathExpression.evaluate(new XPathDynamicContextImpl(elem, null, null));
         } 
         catch(Exception ex) {
             evaluationResult = false;  
@@ -178,6 +165,6 @@ public class Test extends AbstractXPath2EngineImpl {
 
         return evaluationResult;
        
-    } // evaluateTestWithEclipseXPathEngine
+    } // evaluateTestWithXPathProcessor
     
 }

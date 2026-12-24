@@ -503,10 +503,8 @@ public final class Constants {
     public final static short TYPE_AND_FACET_AVAILABILITY = 2;
     public final static short TYPE_AND_FACET_UNAVAILABILITY = 3;
     
-    // Constants to support XPath 2.0 processor uses
-    public final static String XPATH2_NAMESPACE_CONTEXT = "XPATH2_NS_CONTEXT";
+    // Constants to support XPath processor uses
     public final static String XML_BASE_URI = "XML_BASE_URI";
-    public final static String IS_CTA_EVALUATOR = "CTA-EVALUATOR";
     
     // private
     

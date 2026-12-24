@@ -17,16 +17,18 @@
 
 package org.apache.xerces.impl.xs.assertion;
 
-import org.apache.xerces.impl.xs.AbstractXPath2EngineImpl;
 import org.apache.xerces.impl.xs.traversers.XSDHandler;
 import org.apache.xerces.impl.xs.util.XS11TypeHelper;
+import org.apache.xerces.impl.xs.xpath.XPathStaticContextImpl;
 import org.apache.xerces.util.NamespaceSupport;
 import org.apache.xerces.xni.QName;
 import org.apache.xerces.xs.XSConstants;
 import org.apache.xerces.xs.XSNamespaceItem;
 import org.apache.xerces.xs.XSObjectList;
 import org.apache.xerces.xs.XSTypeDefinition;
-import org.eclipse.wst.xml.xpath2.processor.ast.XPath;
+import org.apache.xerces.xs.xpath.XPathException;
+import org.apache.xerces.xs.xpath.XPathExpression;
+import org.apache.xerces.xs.xpath.XPathProcessor;
 import org.w3c.dom.Element;
 
 /**
@@ -37,7 +39,7 @@ import org.w3c.dom.Element;
  * @author Mukul Gandhi, IBM
  * @version $Id$
  */
-public class XSAssertImpl extends AbstractXPath2EngineImpl implements XSAssert {
+public class XSAssertImpl implements XSAssert {
 
     // The kind of assertion this is
     private short fAssertKind = XSConstants.ASSERTION;
@@ -48,8 +50,8 @@ public class XSAssertImpl extends AbstractXPath2EngineImpl implements XSAssert {
     // Xerces object representing the assert 'test' attribute
     private Test fTestExpr = null;
     
-    // Compiled XPath 2.0 expression
-    private XPath fCompiledXPathExpr = null;
+    // Compiled XPath expression: null when it couldn't compile
+    private XPathExpression fCompiledXPathExpr = null;
     
     // Optional annotations
     private XSObjectList fAnnotations = null;
@@ -91,16 +93,46 @@ public class XSAssertImpl extends AbstractXPath2EngineImpl implements XSAssert {
         fAnnotations = annotations;
     }
     
+    /*
+     * Set the test, compiling it with the XPath namespace context and the default XPath namespace: they must be 
+     * already set. 
+     */
     public void setTest(Test expr, Element schemaContextElem) {
         fTestExpr = expr;        
         // compile the XPath string, and keep compiled representation into this object for later use (this helps us to
         // optimize assertions evaluations).
-        setCompiledExpr(compileXPathStr(expr.getXPathStr(), this, fSchemaHandler, schemaContextElem));
+        setCompiledExpr(compileXPathStr(expr.getXPathStr(), schemaContextElem));
     }
     
-    public void setCompiledExpr(XPath compiledXPathExpr) {
+    public void setCompiledExpr(XPathExpression compiledXPathExpr) {
         fCompiledXPathExpr = compiledXPathExpr;  
     }
+    
+    /*
+     * Compile an XPath string and return the compiled XPath expression, or null when it can't be compiled.
+     */
+    private XPathExpression compileXPathStr(String xpathStr, Element schemaContextElem) {        
+        
+        XPathExpression xpathObject = null;
+        
+        XPathProcessor xpathProcessor = fSchemaHandler.getXPathProcessor(xpathStr, schemaContextElem);
+        if (xpathProcessor != null) {
+            try {
+                String baseURI = schemaContextElem != null ? fSchemaHandler.getDocumentURI(schemaContextElem) : null;
+                xpathObject = xpathProcessor.compile(xpathStr, new XPathStaticContextImpl(fXPath2NamespaceContext, fXPathDefaultNamespace, baseURI, true));
+            } catch (XPathException ex) {
+                if (XPathException.NO_DOCUMENT_NODE.equals(ex.getCode())) {               
+                    fSchemaHandler.reportSchemaWarning("cvc-xpath.3.13.4.2b", new Object[] {xpathStr, XS11TypeHelper.getSchemaTypeName(fTypeDefinition)}, schemaContextElem);
+                }
+                else {               
+                    fSchemaHandler.reportSchemaError("cvc-xpath.3.13.4.2a", new Object[] {xpathStr, XS11TypeHelper.getSchemaTypeName(fTypeDefinition)}, schemaContextElem);
+                }
+            }
+        }
+        
+        return xpathObject;
+        
+    } // compileXPathStr
 
     public void setAnnotations(XSObjectList annotations) {
         fAnnotations = annotations;
@@ -153,7 +185,7 @@ public class XSAssertImpl extends AbstractXPath2EngineImpl implements XSAssert {
         return fTestExpr.getXPathStr();
     }
     
-    public XPath getCompiledXPathExpr() {
+    public XPathExpression getCompiledXPathExpr() {
         return fCompiledXPathExpr;
     }
 

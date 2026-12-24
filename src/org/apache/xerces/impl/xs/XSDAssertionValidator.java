@@ -35,7 +35,6 @@ import org.apache.xerces.impl.xs.assertion.XSAssertImpl;
 import org.apache.xerces.impl.xs.util.XS11TypeHelper;
 import org.apache.xerces.impl.xs.util.XSObjectListImpl;
 import org.apache.xerces.util.AugmentationsImpl;
-import org.apache.xerces.util.NamespaceSupport;
 import org.apache.xerces.util.XMLAttributesImpl;
 import org.apache.xerces.xni.Augmentations;
 import org.apache.xerces.xni.QName;
@@ -100,7 +99,7 @@ public class XSDAssertionValidator {
         
         // instantiate the assertions processor
         if (assertionList != null && fAssertionProcessor == null) {
-           constructAssertProcessor(assertionList);
+           constructAssertProcessor();
         }
         
         // handling, assertions on, simpleType with variety list whose itemType is union.
@@ -141,7 +140,7 @@ public class XSDAssertionValidator {
         // instantiate the assertions processor
         if (unionTypeNoOfMembers > 0 && unionTypeNoOfMembers == noOfUnionAtomicTypes && 
                                            assertionList != null && fAssertionProcessor == null) {
-           constructAssertProcessor(assertionList);
+           constructAssertProcessor();
         }
        
         // invoke the assertions processor method
@@ -154,7 +153,7 @@ public class XSDAssertionValidator {
             fAssertionProcessor.startElement(element, attributes, assertAugs);
         }
         else {
-            constructAssertProcessor(null);
+            constructAssertProcessor();
             if (fAssertionProcessor != null) {
                fAssertionProcessor.startElement(element, attributes, null);
                fAssertionProcessor = null;
@@ -164,33 +163,9 @@ public class XSDAssertionValidator {
     } // handleStartElement
 
     // construct and initialize, an assert processor
-    private void constructAssertProcessor(List assertionList) {
+    private void constructAssertProcessor() {
         // construct parameter values for the assertion processor
-        NamespaceSupport xpathNamespaceContext = null;
-        if (assertionList != null) {
-            if (assertionList instanceof XSObjectList) {
-                xpathNamespaceContext = ((XSAssertImpl)((XSObjectList) assertionList).item(0)).getXPath2NamespaceContext();    
-            }
-            else {
-                Vector assertVector = (Vector) assertionList;
-                if (assertVector.get(0) instanceof XSAssertImpl) {
-                   xpathNamespaceContext = ((XSAssertImpl)assertVector.get(0)).getXPath2NamespaceContext();
-                }
-                else {
-                   XSSimpleTypeDecl xsSimpleTypeDecl = (XSSimpleTypeDecl)assertVector.get(0);
-                   if (xsSimpleTypeDecl.getAssertions() != null && xsSimpleTypeDecl.getAssertions().size() > 0) {
-                      xpathNamespaceContext = ((XSAssertImpl)(xsSimpleTypeDecl.getAssertions()).get(0)).
-                                                                                  getXPath2NamespaceContext();
-                   }
-                }
-            }
-        }
-
         Map assertProcessorParams = new HashMap();
-        if (xpathNamespaceContext == null) {
-            xpathNamespaceContext = new NamespaceSupport();     
-        }
-        assertProcessorParams.put(Constants.XPATH2_NAMESPACE_CONTEXT, xpathNamespaceContext);
         assertProcessorParams.put(Constants.XML_BASE_URI, fXmlSchemaValidator.fLocator.getExpandedSystemId());
         // initialize the assertions processor
         initializeAssertProcessor(assertProcessorParams);
@@ -428,7 +403,7 @@ public class XSDAssertionValidator {
         
         if (assertProcessorProp == null || assertProcessorProp.length() == 0) {
             // if assertion processor is not specified via a system property, 
-            // initialize it to an "Eclipse XPath 2.0" processor.
+            // initialize it to the one that uses the XPath processor.
             fAssertionProcessor = new XMLAssertXPath2EngineImpl(assertParams);
         } 
         else {

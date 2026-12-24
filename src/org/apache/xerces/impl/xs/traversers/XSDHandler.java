@@ -56,6 +56,7 @@ import org.apache.xerces.impl.xs.XSGroupDecl;
 import org.apache.xerces.impl.xs.XSMessageFormatter;
 import org.apache.xerces.impl.xs.XSModelGroupImpl;
 import org.apache.xerces.impl.xs.XSNotationDecl;
+import org.apache.xerces.impl.xs.XPathProcessorFinder;
 import org.apache.xerces.impl.xs.XSParticleDecl;
 import org.apache.xerces.impl.xs.identity.IdentityConstraint;
 import org.apache.xerces.impl.xs.opti.ElementImpl;
@@ -104,6 +105,7 @@ import org.apache.xerces.xs.XSSimpleTypeDefinition;
 import org.apache.xerces.xs.XSTerm;
 import org.apache.xerces.xs.XSTypeDefinition;
 import org.apache.xerces.xs.datatypes.ObjectList;
+import org.apache.xerces.xs.xpath.XPathProcessor;
 import org.apache.xerces.xs.datatypes.XSDecimal;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -429,6 +431,10 @@ public class XSDHandler {
     
     // handle comments and PIs with <assert>
     boolean fCommentsAndPIsForAssert = false;
+
+    // the XPath processor, looked for when the first XPath expression is found
+    private XPathProcessor fXPathProcessor;
+    private XPathProcessorFinder.NotFoundException fXPathProcessorNotFound;
 
     // the XMLErrorReporter
     private XMLErrorReporter fErrorReporter;
@@ -3859,6 +3865,10 @@ public class XSDHandler {
     
     public void reset(XMLComponentManager componentManager) {
         
+        // the system property that chooses it may have changed
+        fXPathProcessor = null;
+        fXPathProcessorNotFound = null;
+        
         // set symbol table
         fSymbolTable = (SymbolTable) componentManager.getProperty(SYMBOL_TABLE);
         
@@ -4558,6 +4568,25 @@ public class XSDHandler {
         return false;
     }
     
+    /**
+     * Returns the XPath processor to compile an expression with, or null (after having reported why) when
+     * there isn't one.
+     */
+    public XPathProcessor getXPathProcessor(String expression, Element ele) {
+        if (fXPathProcessor == null && fXPathProcessorNotFound == null) {
+            try {
+                fXPathProcessor = XPathProcessorFinder.find();
+            }
+            catch (XPathProcessorFinder.NotFoundException ex) {
+                fXPathProcessorNotFound = ex;
+            }
+        }
+        if (fXPathProcessor == null) {
+            reportSchemaError(fXPathProcessorNotFound.getKey(), fXPathProcessorNotFound.getArguments(expression), ele);
+        }
+        return fXPathProcessor;
+    }
+
     public void reportSchemaError(String key, Object[] args, Element ele) {
         reportSchemaError(key, args, ele, null);
     }
